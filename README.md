@@ -1,6 +1,6 @@
 <!-- webwriter:metadata:start -->
-# Epidemic Sim (`@webwriter/epidemic-sim@2.1.2`)
-[License: MIT](LICENSE) · Version 2.1.2 · `npm install @webwriter/epidemic-sim`
+# Epidemic Sim (`@webwriter/epidemic-sim@2.2.0`)
+[License: MIT](LICENSE) · Version 2.2.0 · `npm install @webwriter/epidemic-sim`
 
 Model how diseases spread through populations and explore intervention effects.
 <!-- webwriter:metadata:end -->
