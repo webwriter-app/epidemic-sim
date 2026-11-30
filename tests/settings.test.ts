@@ -4,6 +4,9 @@ import "mocha/mocha.css"
 import {getMochaConfig} from "@webwriter/build/test"
 import {assert} from "chai"
 import "../src/widgets/webwriter-epidemic-sim"
+import {SETTINGS} from "../src/model/config/widget-settings"
+import {CONFIG_SCHEMA} from "../src/model/config/widget-schema"
+import {EPIDEMIC_MODEL_TYPES} from "../src/model/simulation/epidemic-models"
 
 import {cleanup, mount, until, snippet, root, resetButton} from "./helpers"
 
@@ -18,6 +21,26 @@ describe("<webwriter-epidemic-sim> settings and language", function () {
     assert.deepEqual([widget.modelType, widget.population, widget.speed, widget.infectionProbability], ["seird", 300, 1.6, 0.06])
     assert.deepEqual([widget.allowSpeedControl, widget.allowPopulationControl, widget.quarantineEnabled], [true, false, false])
     assert.isTrue(widget.getAttribute("population") === "300" && widget.hasAttribute("allow-speed-control"), "authored attributes are kept")
+  })
+
+  it("declares the settings with the defaults and limits of the configuration schema", function () {
+    const settings = SETTINGS as unknown as Record<string, Record<string, unknown>>
+    for (const [key, schema] of Object.entries(CONFIG_SCHEMA)) {
+      const setting = settings[key]
+      assert.strictEqual(setting.default, schema.defaultValue, key)
+      if (schema.kind === "range") {
+        assert.deepEqual([setting.type, setting.min, setting.max, setting.step, setting.control], [Number, schema.min, schema.max, schema.step, "range"], key)
+      }
+      if (schema.kind === "toggle") assert.strictEqual(setting.type, Boolean, key)
+    }
+    assert.deepEqual(SETTINGS.modelType.options.map((option) => option.value), [...EPIDEMIC_MODEL_TYPES])
+    const controls = Object.keys(settings).filter((key) => key.startsWith("allow"))
+    assert.lengthOf(controls, Object.keys(CONFIG_SCHEMA).length, "one learner control per setting")
+    for (const key of controls) {
+      const setting = key.slice("allow".length, -"Control".length)
+      const controlled = settings[setting[0].toLowerCase() + setting.slice(1)]
+      assert.deepEqual([settings[key].type, "default" in settings[key], settings[key].group, settings[key].label], [Boolean, false, "controls", controlled.label], key)
+    }
   })
 
   it("clamps a value outside the limits and falls back for an unknown model", async function () {

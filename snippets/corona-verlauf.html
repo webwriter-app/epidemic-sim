@@ -16,10 +16,11 @@
   - Infektionssterblichkeit (IFR): ~1 % (stark altersabhängig)
 
   Simulationsparameter (1 Tag = 24 Frames):
-  - incubationduration=120 (5 Tage)
-  - recoveryduration=240 (10 Tage)
-  - mortalityprobability=0.01 (~1 % IFR)
-  - infectionradius=11, infectionprobability=0.06, speed=1.6, population=800
+  - incubation-duration=120 (5 Tage)
+  - recovery-duration=240 (10 Tage)
+  - mortality-probability=0.01 (~1 % IFR)
+  - infection-radius=11, infection-probability=0.06, speed=1.6, population=800
+  - simulation-duration=8544 (356 Tage, das Maximum, damit auch stark abgeflachte Verläufe zu Ende laufen)
 
   Basis-Szenario (ohne Maßnahmen): R0 ≈ 3,0–3,2
 -->
@@ -52,6 +53,7 @@
   speed="1.6"
   infection-radius="11"
   infection-probability="0.06"
+  simulation-duration="8544"
   quarantine-probability="0.7"
   quarantine-duration="240"
   allow-speed-control

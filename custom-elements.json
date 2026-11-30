@@ -8,8 +8,22 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Agent-based epidemic simulation with a live chart, a simulation map and optional interventions.\n\nPeople are dots on a map; an infected dot within the infection radius of a susceptible one may infect it.\nThe model (SIR, SIRS, SEIR, SIRD, SEIRD) decides which states exist. Learners can switch on quarantine,\nhotspots (places where people gather) and communities, save snapshots of the curves and read key figures\nsuch as R0 in the insights panel. Authors set the parameters in the options panel; each has an\n`allow-...-control` attribute that shows it in the learners' sidebar.\n\nThe simulation runs 24 frames per day. Durations are stored in frames and shown in days (120 frames are 5 days).\nSettings are attributes. Hotspots and snapshots are JSON in a direct data block (`<script slot=\"data\">`);\nsnapshots hold only the curve data, so documents stay small.\n\nInput: everything works with mouse, touch and keyboard. On the map, Enter selects the next hotspot (Shift+Enter\nthe previous one), the arrow keys move the selected hotspot (Shift for fine steps), Delete removes it and\nEscape ends placing. Placing and deleting also have visible buttons, so no right click is needed.\n\nData: the curves export as CSV (`text/csv`) or a native `table`; the parameters export and import as JSON (`.json`, the\nsetting names, for example `{\"modelType\": \"seir\", \"population\": 300}`). An import checks every value first and\nchanges nothing when one is wrong; hotspots and snapshots are not in the file. Signals for other widgets:\n`infected` (number of infected people), `history` (table: day column and one column per compartment, one row\nper day) and `ended` (boolean). Connect a chart widget to `#id[history]`.\n\nLayout: 300 to 2100 px wide; controls move below the map under 640 px, curves and map sit side by side from 1100 px.\nTheme: text uses `--ww-text-color` and `--ww-font-family`, hotspots use `--ww-theme-accent-1`; the state colors stay fixed.\nPrint: curves and map print as pictures of their current state with the parameter values; buttons are hidden.",
+          "description": "Agent-based epidemic simulation: people are dots that move on a 600 × 360 map and infect each other within a\nradius, while a live chart plots the compartments of the chosen model (SIR, SIRS, SEIR, SIRD or SEIRD). Use it to\nexplore how a disease spreads and what quarantine, hotspots (places where people gather) or communities change.\nConfigure it with attributes; its only, optional child is the data block with predefined hotspots. Durations are\nin frames (24 frames = 1 day), probabilities are decimals. Learners see the map, the chart and their buttons (run,\nreset, snapshots, insights, fullscreen), and a sidebar control only for each setting that an `allow-…-control`\nattribute gives them. The run starts by itself and is random, so curves differ between runs.",
           "name": "WebwriterEpidemicSim",
+          "cssProperties": [
+            {
+              "description": "Color of the hotspots, the placing tool and the map's focus ring; default `#7c3aed`.",
+              "name": "--ww-theme-accent-1"
+            },
+            {
+              "description": "Text color; default `#1a1a1a`.",
+              "name": "--ww-text-color"
+            },
+            {
+              "description": "Font of the texts; default the system UI font.",
+              "name": "--ww-font-family"
+            }
+          ],
           "cssParts": [
             {
               "description": "The card around the curves.",
@@ -77,190 +91,9 @@
             },
             {
               "kind": "field",
-              "name": "#published",
-              "privacy": "private",
-              "default": "new PublishedSignals()"
-            },
-            {
-              "kind": "field",
               "name": "signals",
-              "readonly": true
-            },
-            {
-              "kind": "field",
-              "name": "#permissions",
-              "privacy": "private",
-              "default": "new Permissions(this)"
-            },
-            {
-              "kind": "field",
-              "name": "#drag",
-              "privacy": "private",
-              "default": "new Drag(this)"
-            },
-            {
-              "kind": "field",
-              "name": "run",
-              "privacy": "private",
               "readonly": true,
-              "default": "new SimulationRun()"
-            },
-            {
-              "kind": "field",
-              "name": "canvasHost",
-              "privacy": "private",
-              "readonly": true,
-              "default": "new CanvasHostController(this)"
-            },
-            {
-              "kind": "field",
-              "name": "chartRuntime",
-              "privacy": "private",
-              "readonly": true,
-              "default": "new ChartRuntime(this.msg)"
-            },
-            {
-              "kind": "field",
-              "name": "snapshotService",
-              "privacy": "private",
-              "readonly": true,
-              "default": "new SnapshotService(this.msg)"
-            },
-            {
-              "kind": "field",
-              "name": "snapshotActions",
-              "privacy": "private",
-              "readonly": true,
-              "default": "new SnapshotActions({ msg: this.msg, service: this.snapshotService, canvasHost: this.canvasHost, getRoot: () => this.shadowRoot, run: this.run, chartRuntime: this.chartRuntime, getConfig: () => this.config, getHotspots: () => this.hotspotEditing.userHotspots, onChanged: () => { this.stateSync.flush() this.requestUpdate() }, })"
-            },
-            {
-              "kind": "field",
-              "name": "hotspotEditing",
-              "type": {
-                "text": "HotspotEditingController"
-              },
-              "privacy": "private",
-              "readonly": true,
-              "default": "new HotspotEditingController({ getCanvas: () => this.simulationCanvas, getConfig: () => this.config, enableHotspots: () => { this.hotspotsEnabled = true }, onHotspotsChanged: () => { this.stateSync.schedule() this.requestUpdateAndRedrawSimulationWhenPaused() }, onRestartPreservingHotspots: () => { this.stateSync.schedule() this.restartSimulation() }, isPointerDragging: (hotspotId: number): boolean => this.hotspotPointer.isDragging(hotspotId), clearPointer: () => this.hotspotPointer.clear(), persistHotspots: () => { this.stateSync.schedule() }, })"
-            },
-            {
-              "kind": "field",
-              "name": "hotspotPointer",
-              "type": {
-                "text": "HotspotPointerController"
-              },
-              "privacy": "private",
-              "readonly": true,
-              "default": "new HotspotPointerController(this, { getCanvas: () => this.simulationCanvas, getAreas: (): SimulationAreas => this.hotspotEditing.getAreas(this.config), updateHotspotRect: (hotspotId: number, rect) => this.hotspotEditing.updateHotspotRect(hotspotId, rect), removeHotspot: (hotspotId: number) => this.hotspotEditing.removeHotspot(hotspotId), onRemovalPendingChange: () => this.requestUpdateAndRedrawSimulationWhenPaused(), })"
-            },
-            {
-              "kind": "field",
-              "name": "hotspotSelection",
-              "privacy": "private",
-              "readonly": true,
-              "default": "new HotspotSelection({ msg: this.msg, editing: this.hotspotEditing, pointer: this.hotspotPointer, getCanvas: () => this.simulationCanvas, getConfig: () => this.config, onSelectionChange: () => this.redrawSimulationWhenPaused(), requestUpdate: () => this.requestUpdate(), })"
-            },
-            {
-              "kind": "field",
-              "name": "stateSync",
-              "privacy": "private",
-              "readonly": true,
-              "default": "new WidgetStateSync({ element: this, hotspotEditing: this.hotspotEditing, snapshotService: this.snapshotService, hasCanvas: () => this.simulationCanvas !== null, restartSimulation: (options) => this.restartSimulation(options), requestUpdate: () => this.requestUpdate(), })"
-            },
-            {
-              "kind": "field",
-              "name": "configHandlers",
-              "privacy": "private",
-              "readonly": true
-            },
-            {
-              "kind": "field",
-              "name": "#playback",
-              "privacy": "private",
-              "default": "new Playback(this, { interval: 1 / 60, step: () => { if (this.classList.contains(\"ww-beforeprint\")) { this.stopLoop() } if (!this.isRunning) { return } this.stepSimulation() }, draw: () => { this.drawSimulation() if (this.isRunning && this.chartRuntime.takeUndrawnPoint()) { this.drawChart() } if (this.insightsOpen || this.isFullscreen) { this.requestUpdate() } }, })"
-            },
-            {
-              "kind": "field",
-              "name": "accent",
-              "privacy": "private",
-              "readonly": true,
-              "default": "new ThemeAccent(this, \"--ww-theme-accent-1\", \"#7c3aed\")"
-            },
-            {
-              "kind": "field",
-              "name": "printImages",
-              "privacy": "private",
-              "readonly": true,
-              "default": "new PrintImages(this, { getCanvases: () => ({chart: this.chartCanvas, map: this.simulationCanvas}), drawMap: () => this.drawSimulation(), drawChart: () => this.drawChart(), })"
-            },
-            {
-              "kind": "field",
-              "name": "simulationCanvas",
-              "type": {
-                "text": "HTMLCanvasElement | null"
-              },
-              "privacy": "private",
-              "default": "null"
-            },
-            {
-              "kind": "field",
-              "name": "simulationCtx",
-              "type": {
-                "text": "CanvasRenderingContext2D | null"
-              },
-              "privacy": "private",
-              "default": "null"
-            },
-            {
-              "kind": "field",
-              "name": "chartCanvas",
-              "type": {
-                "text": "HTMLCanvasElement | null"
-              },
-              "privacy": "private",
-              "default": "null"
-            },
-            {
-              "kind": "field",
-              "name": "stateObserver",
-              "privacy": "private",
-              "default": "new MutationObserver(() => this.stateSync.sync())"
-            },
-            {
-              "kind": "field",
-              "name": "shownLocale",
-              "type": {
-                "text": "string"
-              },
-              "privacy": "private",
-              "default": "sourceLocale"
-            },
-            {
-              "kind": "field",
-              "name": "listeners",
-              "type": {
-                "text": "AbortController | null"
-              },
-              "privacy": "private",
-              "default": "null"
-            },
-            {
-              "kind": "field",
-              "name": "classObserver",
-              "type": {
-                "text": "MutationObserver | null"
-              },
-              "privacy": "private",
-              "default": "null"
-            },
-            {
-              "kind": "field",
-              "name": "canvasResizeObserver",
-              "type": {
-                "text": "ResizeObserver | null"
-              },
-              "privacy": "private",
-              "default": "null"
+              "description": "The published signals, as `static signals` declares them."
             },
             {
               "kind": "field",
@@ -303,246 +136,14 @@
               "default": "{x: 0, y: 0}"
             },
             {
-              "kind": "field",
-              "name": "config",
-              "type": {
-                "text": "SimulationConfig"
-              },
-              "privacy": "private",
-              "readonly": true
-            },
-            {
-              "kind": "field",
-              "name": "isRunning",
-              "type": {
-                "text": "boolean"
-              },
-              "privacy": "private",
-              "readonly": true
-            },
-            {
-              "kind": "field",
-              "name": "resetSimulation",
-              "privacy": "private"
-            },
-            {
-              "kind": "method",
-              "name": "restartSimulation",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "options",
-                  "optional": true,
-                  "type": {
-                    "text": "{clearPointer?: boolean}"
-                  }
-                }
-              ]
-            },
-            {
-              "kind": "method",
-              "name": "initializeAgents",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "infectedAtFrame",
-                  "type": {
-                    "text": "number"
-                  }
-                }
-              ]
-            },
-            {
-              "kind": "field",
-              "name": "hasVisibleMenuControls",
-              "type": {
-                "text": "boolean"
-              },
-              "privacy": "private",
-              "readonly": true
-            },
-            {
-              "kind": "method",
-              "name": "observeCanvasSize",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            },
-            {
-              "kind": "method",
-              "name": "redrawSimulationWhenPaused",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            },
-            {
-              "kind": "method",
-              "name": "requestUpdateAndRedrawSimulationWhenPaused",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            },
-            {
-              "kind": "method",
-              "name": "updateConfig",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "key",
-                  "type": {
-                    "text": "K"
-                  }
-                },
-                {
-                  "name": "value",
-                  "type": {
-                    "text": "SimulationConfig[K]"
-                  }
-                }
-              ]
-            },
-            {
-              "kind": "method",
-              "name": "reseedPopulation",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            },
-            {
-              "kind": "method",
-              "name": "startLoop",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            },
-            {
-              "kind": "method",
-              "name": "stopLoop",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            },
-            {
-              "kind": "field",
-              "name": "toggleSimulation",
-              "privacy": "private"
-            },
-            {
-              "kind": "field",
-              "name": "onMainContentClick",
-              "privacy": "private"
-            },
-            {
-              "kind": "field",
-              "name": "createSnapshot",
-              "privacy": "private"
-            },
-            {
-              "kind": "field",
-              "name": "onWindowKeyDown",
-              "privacy": "private"
-            },
-            {
-              "kind": "field",
-              "name": "toggleInsights",
-              "privacy": "private"
-            },
-            {
-              "kind": "field",
-              "name": "syncFullscreenState",
-              "privacy": "private"
-            },
-            {
-              "kind": "field",
-              "name": "toggleFullscreen",
-              "privacy": "private"
-            },
-            {
-              "kind": "field",
-              "name": "openSnapshotsOverlay",
-              "privacy": "private"
-            },
-            {
-              "kind": "field",
-              "name": "closeSnapshotsOverlay",
-              "privacy": "private"
-            },
-            {
-              "kind": "field",
-              "name": "onSnapshotsOverlayBackdropClick",
-              "privacy": "private"
-            },
-            {
-              "kind": "field",
-              "name": "onChartContextMenu",
-              "privacy": "private"
-            },
-            {
-              "kind": "field",
-              "name": "closeChartContextMenu",
-              "privacy": "private"
-            },
-            {
-              "kind": "method",
-              "name": "stepSimulation",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            },
-            {
-              "kind": "method",
-              "name": "updateEpidemicCounts",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            },
-            {
               "kind": "method",
               "name": "historyTable",
               "return": {
                 "type": {
                   "text": "HistoryTable"
                 }
-              }
+              },
+              "description": "The curves of the current run as `{columns, rows}`: a day column and one column per compartment, one row per day."
             },
             {
               "kind": "method",
@@ -551,7 +152,8 @@
                 "type": {
                   "text": "void"
                 }
-              }
+              },
+              "description": "Deletes all saved snapshots from the data block; authors find it as an action in the options panel."
             },
             {
               "kind": "method",
@@ -560,7 +162,8 @@
                 "type": {
                   "text": "void"
                 }
-              }
+              },
+              "description": "Removes all hotspots from the map and the data block; authors find it as an action in the options panel."
             },
             {
               "kind": "method",
@@ -569,32 +172,425 @@
                 "type": {
                   "text": "ParameterValues"
                 }
-              }
-            },
-            {
-              "kind": "method",
-              "name": "drawSimulation",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            },
-            {
-              "kind": "method",
-              "name": "drawChart",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
+              },
+              "description": "The current settings by property name (`modelType`, `population` …), the values that the `.json` export holds."
             },
             {
               "kind": "field",
-              "name": "getModelTypeLabel",
-              "privacy": "private"
+              "name": "modelType",
+              "type": {
+                "text": "\"sir\" | \"sirs\" | \"seir\" | \"sird\" | \"seird\""
+              },
+              "description": "Compartment model: `sir`; `sirs` (immunity wears off, so waves recur); `seir` (a non-infectious exposed phase\ncomes first); `sird` (some infected die); `seird` (both). Unknown values give `sir`. Changing it restarts the run.",
+              "attribute": "model-type",
+              "reflects": true,
+              "default": "\"sir\""
+            },
+            {
+              "kind": "field",
+              "name": "incubationDuration",
+              "type": {
+                "text": "number"
+              },
+              "description": "Only `seir` and `seird`: frames (24 = 1 day) that an exposed person stays non-infectious before turning infected. Learners' slider moves in 1.25-day steps. From 30 to 1200. Steps of 30.",
+              "attribute": "incubation-duration",
+              "reflects": true,
+              "default": "120"
+            },
+            {
+              "kind": "field",
+              "name": "immunityDuration",
+              "type": {
+                "text": "number"
+              },
+              "description": "Only `sirs`: frames (24 = 1 day) that a recovered person stays immune before becoming susceptible again. Learners' slider moves in 2.5-day steps. From 120 to 4800. Steps of 60.",
+              "attribute": "immunity-duration",
+              "reflects": true,
+              "default": "1200"
+            },
+            {
+              "kind": "field",
+              "name": "mortalityProbability",
+              "type": {
+                "text": "number"
+              },
+              "description": "Only `sird` and `seird`: chance (decimal) that an infected person dies instead of recovering when the infectious period ends. From 0.001 to 0.5. Steps of 0.001.",
+              "attribute": "mortality-probability",
+              "reflects": true,
+              "default": "0.02"
+            },
+            {
+              "kind": "field",
+              "name": "population",
+              "type": {
+                "text": "number"
+              },
+              "description": "Number of people (dots) on the map; 1 % of them, at least 1 and at most 3 (3 from 300 people up), start infected. Changing it restarts the run. From 50 to 800. Steps of 10.",
+              "attribute": "population",
+              "reflects": true,
+              "default": "240"
+            },
+            {
+              "kind": "field",
+              "name": "speed",
+              "type": {
+                "text": "number"
+              },
+              "description": "How far each person moves per frame, in map units (the map is 600 × 360). Lower values mean fewer contacts. From 0.2 to 4. Steps of 0.1.",
+              "attribute": "speed",
+              "reflects": true,
+              "default": "1.6"
+            },
+            {
+              "kind": "field",
+              "name": "infectionRadius",
+              "type": {
+                "text": "number"
+              },
+              "description": "Distance in map units within which an infected person can infect a susceptible one; closer contacts are likelier. From 4 to 40. Steps of 1.",
+              "attribute": "infection-radius",
+              "reflects": true,
+              "default": "10"
+            },
+            {
+              "kind": "field",
+              "name": "infectionProbability",
+              "type": {
+                "text": "number"
+              },
+              "description": "Chance per frame that an infected person infects a susceptible one within `infection-radius`, falling with distance\nto 15 % of this value at the edge; not a daily rate. At most 2 new infections per person and frame. From 0.01 to 1. Steps of 0.01.",
+              "attribute": "infection-probability",
+              "reflects": true,
+              "default": "0.2"
+            },
+            {
+              "kind": "field",
+              "name": "recoveryDuration",
+              "type": {
+                "text": "number"
+              },
+              "description": "Frames (24 = 1 day) that a person stays infectious before recovering, or in `sird` and `seird` possibly dying. Learners' slider moves in 1.25-day steps. From 60 to 2400. Steps of 30.",
+              "attribute": "recovery-duration",
+              "reflects": true,
+              "default": "600"
+            },
+            {
+              "kind": "field",
+              "name": "simulationDuration",
+              "type": {
+                "text": "number"
+              },
+              "description": "Frames (24 = 1 day) after which the run stops at the latest; it stops earlier once the infection has died out.\nInterventions make waves last longer than the default 60 days, so set the maximum `8544` when the task compares them. From 24 to 8544. Steps of 24.",
+              "attribute": "simulation-duration",
+              "reflects": true,
+              "default": "1440"
+            },
+            {
+              "kind": "field",
+              "name": "quarantineEnabled",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Turns quarantine on: an orange box at the top right of the map. Newly infected people (in `seir` and `seird`: newly\nexposed) go there with `quarantine-probability` and infect nobody while inside. The others then move in 436 × 360\nmap units instead of 600 × 360, about 1.4 times as crowded, which speeds up the spread.",
+              "attribute": "quarantine-enabled",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "quarantineProbability",
+              "type": {
+                "text": "number"
+              },
+              "description": "Chance that a newly infected (or exposed) person goes to quarantine. Only with `quarantine-enabled`. From 0.01 to 1. Steps of 0.01.",
+              "attribute": "quarantine-probability",
+              "reflects": true,
+              "default": "0.7"
+            },
+            {
+              "kind": "field",
+              "name": "quarantineDuration",
+              "type": {
+                "text": "number"
+              },
+              "description": "Frames (24 = 1 day) that a person stays in quarantine, counted from infection (in `seir` and `seird` from exposure).\nShorter than incubation plus recovery, people come back still infectious. Only with `quarantine-enabled`. Learners'\nslider moves in 1.25-day steps, so of whole days only 5, 10, 15 … can be set. From 30 to 2400. Steps of 30.",
+              "attribute": "quarantine-duration",
+              "reflects": true,
+              "default": "450"
+            },
+            {
+              "kind": "field",
+              "name": "hotspotsEnabled",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Turns hotspots on: places such as shops or schools where people gather. They act only once hotspots exist, placed on the map or listed in the data block.",
+              "attribute": "hotspots-enabled",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "hotspotVisitProbability",
+              "type": {
+                "text": "number"
+              },
+              "description": "Chance per frame that a person starts a visit to a hotspot; nearer hotspots are likelier and full ones are skipped. From 0.001 to 0.2. Steps of 0.001.",
+              "attribute": "hotspot-visit-probability",
+              "reflects": true,
+              "default": "0.02"
+            },
+            {
+              "kind": "field",
+              "name": "hotspotStayDuration",
+              "type": {
+                "text": "number"
+              },
+              "description": "Frames (24 = 1 day) that a person stays inside a hotspot once there. Learners' slider moves in 1.25-day steps. From 30 to 1800. Steps of 30.",
+              "attribute": "hotspot-stay-duration",
+              "reflects": true,
+              "default": "240"
+            },
+            {
+              "kind": "field",
+              "name": "hotspotMaxAgents",
+              "type": {
+                "text": "number"
+              },
+              "description": "Most people one hotspot holds at a time. From 1 to 120. Steps of 1.",
+              "attribute": "hotspot-max-agents",
+              "reflects": true,
+              "default": "30"
+            },
+            {
+              "kind": "field",
+              "name": "hotspotSize",
+              "type": {
+                "text": "number"
+              },
+              "description": "Side in map units of newly placed square hotspots; hotspots already on the map keep their size. From 30 to 130. Steps of 2.",
+              "attribute": "hotspot-size",
+              "reflects": true,
+              "default": "56"
+            },
+            {
+              "kind": "field",
+              "name": "communitiesEnabled",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Splits the map into 3 × 3 communities: people stay in their cell, infect only people there and visit only its\nhotspots; they move to another cell with `community-leave-probability`.",
+              "attribute": "communities-enabled",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "communityLeaveProbability",
+              "type": {
+                "text": "number"
+              },
+              "description": "Chance per frame that a person moves to another community. Only with `communities-enabled`. From 0.0001 to 0.01. Steps of 0.0001.",
+              "attribute": "community-leave-probability",
+              "reflects": true,
+              "default": "0.0004"
+            },
+            {
+              "kind": "field",
+              "name": "allowModelTypeControl",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Learners get a menu to switch `model-type`; switching restarts the run.",
+              "attribute": "allow-model-type-control",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "allowIncubationDurationControl",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Learners get a slider for `incubation-duration`, shown only with model `seir` or `seird`.",
+              "attribute": "allow-incubation-duration-control",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "allowImmunityDurationControl",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Learners get a slider for `immunity-duration`, shown only with model `sirs`.",
+              "attribute": "allow-immunity-duration-control",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "allowMortalityProbabilityControl",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Learners get a slider for `mortality-probability`, shown only with model `sird` or `seird`.",
+              "attribute": "allow-mortality-probability-control",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "allowPopulationControl",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Learners get a slider for `population`; changing it restarts the run.",
+              "attribute": "allow-population-control",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "allowSpeedControl",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Learners get a slider for `speed`.",
+              "attribute": "allow-speed-control",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "allowInfectionRadiusControl",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Learners get a slider for `infection-radius`.",
+              "attribute": "allow-infection-radius-control",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "allowInfectionProbabilityControl",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Learners get a slider for `infection-probability`.",
+              "attribute": "allow-infection-probability-control",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "allowRecoveryDurationControl",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Learners get a slider for `recovery-duration`.",
+              "attribute": "allow-recovery-duration-control",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "allowSimulationDurationControl",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Learners get a slider for `simulation-duration`.",
+              "attribute": "allow-simulation-duration-control",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "allowQuarantineEnabledControl",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Learners get a switch that turns quarantine on and off; the allowed quarantine sliders appear while it is on.",
+              "attribute": "allow-quarantine-enabled-control",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "allowHotspotsEnabledControl",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Learners get a hotspots switch and can place, move, resize and delete hotspots on the map.",
+              "attribute": "allow-hotspots-enabled-control",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "allowCommunitiesEnabledControl",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Learners get a switch that turns communities on and off.",
+              "attribute": "allow-communities-enabled-control",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "allowQuarantineProbabilityControl",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Learners get a slider for `quarantine-probability`, shown only while quarantine is on.",
+              "attribute": "allow-quarantine-probability-control",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "allowQuarantineDurationControl",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Learners get a slider for `quarantine-duration`, shown only while quarantine is on.",
+              "attribute": "allow-quarantine-duration-control",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "allowHotspotVisitProbabilityControl",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Learners get a slider for `hotspot-visit-probability`, shown only while hotspots are on.",
+              "attribute": "allow-hotspot-visit-probability-control",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "allowHotspotStayDurationControl",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Learners get a slider for `hotspot-stay-duration`, shown only while hotspots are on.",
+              "attribute": "allow-hotspot-stay-duration-control",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "allowHotspotMaxAgentsControl",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Learners get a slider for `hotspot-max-agents`, shown only while hotspots are on.",
+              "attribute": "allow-hotspot-max-agents-control",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "allowHotspotSizeControl",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Learners get a slider for `hotspot-size`, shown only while hotspots are on.",
+              "attribute": "allow-hotspot-size-control",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "allowCommunityLeaveProbabilityControl",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Learners get a slider for `community-leave-probability`, shown only while communities are on.",
+              "attribute": "allow-community-leave-probability-control",
+              "reflects": true
             }
           ],
           "events": [
@@ -602,7 +598,8 @@
               "name": "optionschange",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "Bubbles when `model-type` changes, so that the editor shows the settings of the new model."
             }
           ],
           "mixins": [
@@ -615,6 +612,636 @@
             "name": "LitElementWw",
             "package": "@webwriter/lit"
           },
+          "attributes": [
+            {
+              "name": "model-type",
+              "fieldName": "modelType",
+              "type": {
+                "text": "\"sir\" | \"sirs\" | \"seir\" | \"sird\" | \"seird\""
+              },
+              "description": "Compartment model: `sir`; `sirs` (immunity wears off, so waves recur); `seir` (a non-infectious exposed phase\ncomes first); `sird` (some infected die); `seird` (both). Unknown values give `sir`. Changing it restarts the run.",
+              "default": "\"sir\""
+            },
+            {
+              "name": "incubation-duration",
+              "fieldName": "incubationDuration",
+              "type": {
+                "text": "number"
+              },
+              "description": "Only `seir` and `seird`: frames (24 = 1 day) that an exposed person stays non-infectious before turning infected. Learners' slider moves in 1.25-day steps. From 30 to 1200. Steps of 30.",
+              "default": "120"
+            },
+            {
+              "name": "immunity-duration",
+              "fieldName": "immunityDuration",
+              "type": {
+                "text": "number"
+              },
+              "description": "Only `sirs`: frames (24 = 1 day) that a recovered person stays immune before becoming susceptible again. Learners' slider moves in 2.5-day steps. From 120 to 4800. Steps of 60.",
+              "default": "1200"
+            },
+            {
+              "name": "mortality-probability",
+              "fieldName": "mortalityProbability",
+              "type": {
+                "text": "number"
+              },
+              "description": "Only `sird` and `seird`: chance (decimal) that an infected person dies instead of recovering when the infectious period ends. From 0.001 to 0.5. Steps of 0.001.",
+              "default": "0.02"
+            },
+            {
+              "name": "population",
+              "fieldName": "population",
+              "type": {
+                "text": "number"
+              },
+              "description": "Number of people (dots) on the map; 1 % of them, at least 1 and at most 3 (3 from 300 people up), start infected. Changing it restarts the run. From 50 to 800. Steps of 10.",
+              "default": "240"
+            },
+            {
+              "name": "speed",
+              "fieldName": "speed",
+              "type": {
+                "text": "number"
+              },
+              "description": "How far each person moves per frame, in map units (the map is 600 × 360). Lower values mean fewer contacts. From 0.2 to 4. Steps of 0.1.",
+              "default": "1.6"
+            },
+            {
+              "name": "infection-radius",
+              "fieldName": "infectionRadius",
+              "type": {
+                "text": "number"
+              },
+              "description": "Distance in map units within which an infected person can infect a susceptible one; closer contacts are likelier. From 4 to 40. Steps of 1.",
+              "default": "10"
+            },
+            {
+              "name": "infection-probability",
+              "fieldName": "infectionProbability",
+              "type": {
+                "text": "number"
+              },
+              "description": "Chance per frame that an infected person infects a susceptible one within `infection-radius`, falling with distance\nto 15 % of this value at the edge; not a daily rate. At most 2 new infections per person and frame. From 0.01 to 1. Steps of 0.01.",
+              "default": "0.2"
+            },
+            {
+              "name": "recovery-duration",
+              "fieldName": "recoveryDuration",
+              "type": {
+                "text": "number"
+              },
+              "description": "Frames (24 = 1 day) that a person stays infectious before recovering, or in `sird` and `seird` possibly dying. Learners' slider moves in 1.25-day steps. From 60 to 2400. Steps of 30.",
+              "default": "600"
+            },
+            {
+              "name": "simulation-duration",
+              "fieldName": "simulationDuration",
+              "type": {
+                "text": "number"
+              },
+              "description": "Frames (24 = 1 day) after which the run stops at the latest; it stops earlier once the infection has died out.\nInterventions make waves last longer than the default 60 days, so set the maximum `8544` when the task compares them. From 24 to 8544. Steps of 24.",
+              "default": "1440"
+            },
+            {
+              "name": "quarantine-enabled",
+              "fieldName": "quarantineEnabled",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Turns quarantine on: an orange box at the top right of the map. Newly infected people (in `seir` and `seird`: newly\nexposed) go there with `quarantine-probability` and infect nobody while inside. The others then move in 436 × 360\nmap units instead of 600 × 360, about 1.4 times as crowded, which speeds up the spread."
+            },
+            {
+              "name": "quarantine-probability",
+              "fieldName": "quarantineProbability",
+              "type": {
+                "text": "number"
+              },
+              "description": "Chance that a newly infected (or exposed) person goes to quarantine. Only with `quarantine-enabled`. From 0.01 to 1. Steps of 0.01.",
+              "default": "0.7"
+            },
+            {
+              "name": "quarantine-duration",
+              "fieldName": "quarantineDuration",
+              "type": {
+                "text": "number"
+              },
+              "description": "Frames (24 = 1 day) that a person stays in quarantine, counted from infection (in `seir` and `seird` from exposure).\nShorter than incubation plus recovery, people come back still infectious. Only with `quarantine-enabled`. Learners'\nslider moves in 1.25-day steps, so of whole days only 5, 10, 15 … can be set. From 30 to 2400. Steps of 30.",
+              "default": "450"
+            },
+            {
+              "name": "hotspots-enabled",
+              "fieldName": "hotspotsEnabled",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Turns hotspots on: places such as shops or schools where people gather. They act only once hotspots exist, placed on the map or listed in the data block."
+            },
+            {
+              "name": "hotspot-visit-probability",
+              "fieldName": "hotspotVisitProbability",
+              "type": {
+                "text": "number"
+              },
+              "description": "Chance per frame that a person starts a visit to a hotspot; nearer hotspots are likelier and full ones are skipped. From 0.001 to 0.2. Steps of 0.001.",
+              "default": "0.02"
+            },
+            {
+              "name": "hotspot-stay-duration",
+              "fieldName": "hotspotStayDuration",
+              "type": {
+                "text": "number"
+              },
+              "description": "Frames (24 = 1 day) that a person stays inside a hotspot once there. Learners' slider moves in 1.25-day steps. From 30 to 1800. Steps of 30.",
+              "default": "240"
+            },
+            {
+              "name": "hotspot-max-agents",
+              "fieldName": "hotspotMaxAgents",
+              "type": {
+                "text": "number"
+              },
+              "description": "Most people one hotspot holds at a time. From 1 to 120. Steps of 1.",
+              "default": "30"
+            },
+            {
+              "name": "hotspot-size",
+              "fieldName": "hotspotSize",
+              "type": {
+                "text": "number"
+              },
+              "description": "Side in map units of newly placed square hotspots; hotspots already on the map keep their size. From 30 to 130. Steps of 2.",
+              "default": "56"
+            },
+            {
+              "name": "communities-enabled",
+              "fieldName": "communitiesEnabled",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Splits the map into 3 × 3 communities: people stay in their cell, infect only people there and visit only its\nhotspots; they move to another cell with `community-leave-probability`."
+            },
+            {
+              "name": "community-leave-probability",
+              "fieldName": "communityLeaveProbability",
+              "type": {
+                "text": "number"
+              },
+              "description": "Chance per frame that a person moves to another community. Only with `communities-enabled`. From 0.0001 to 0.01. Steps of 0.0001.",
+              "default": "0.0004"
+            },
+            {
+              "name": "allow-model-type-control",
+              "fieldName": "allowModelTypeControl",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Learners get a menu to switch `model-type`; switching restarts the run."
+            },
+            {
+              "name": "allow-incubation-duration-control",
+              "fieldName": "allowIncubationDurationControl",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Learners get a slider for `incubation-duration`, shown only with model `seir` or `seird`."
+            },
+            {
+              "name": "allow-immunity-duration-control",
+              "fieldName": "allowImmunityDurationControl",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Learners get a slider for `immunity-duration`, shown only with model `sirs`."
+            },
+            {
+              "name": "allow-mortality-probability-control",
+              "fieldName": "allowMortalityProbabilityControl",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Learners get a slider for `mortality-probability`, shown only with model `sird` or `seird`."
+            },
+            {
+              "name": "allow-population-control",
+              "fieldName": "allowPopulationControl",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Learners get a slider for `population`; changing it restarts the run."
+            },
+            {
+              "name": "allow-speed-control",
+              "fieldName": "allowSpeedControl",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Learners get a slider for `speed`."
+            },
+            {
+              "name": "allow-infection-radius-control",
+              "fieldName": "allowInfectionRadiusControl",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Learners get a slider for `infection-radius`."
+            },
+            {
+              "name": "allow-infection-probability-control",
+              "fieldName": "allowInfectionProbabilityControl",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Learners get a slider for `infection-probability`."
+            },
+            {
+              "name": "allow-recovery-duration-control",
+              "fieldName": "allowRecoveryDurationControl",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Learners get a slider for `recovery-duration`."
+            },
+            {
+              "name": "allow-simulation-duration-control",
+              "fieldName": "allowSimulationDurationControl",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Learners get a slider for `simulation-duration`."
+            },
+            {
+              "name": "allow-quarantine-enabled-control",
+              "fieldName": "allowQuarantineEnabledControl",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Learners get a switch that turns quarantine on and off; the allowed quarantine sliders appear while it is on."
+            },
+            {
+              "name": "allow-hotspots-enabled-control",
+              "fieldName": "allowHotspotsEnabledControl",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Learners get a hotspots switch and can place, move, resize and delete hotspots on the map."
+            },
+            {
+              "name": "allow-communities-enabled-control",
+              "fieldName": "allowCommunitiesEnabledControl",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Learners get a switch that turns communities on and off."
+            },
+            {
+              "name": "allow-quarantine-probability-control",
+              "fieldName": "allowQuarantineProbabilityControl",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Learners get a slider for `quarantine-probability`, shown only while quarantine is on."
+            },
+            {
+              "name": "allow-quarantine-duration-control",
+              "fieldName": "allowQuarantineDurationControl",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Learners get a slider for `quarantine-duration`, shown only while quarantine is on."
+            },
+            {
+              "name": "allow-hotspot-visit-probability-control",
+              "fieldName": "allowHotspotVisitProbabilityControl",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Learners get a slider for `hotspot-visit-probability`, shown only while hotspots are on."
+            },
+            {
+              "name": "allow-hotspot-stay-duration-control",
+              "fieldName": "allowHotspotStayDurationControl",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Learners get a slider for `hotspot-stay-duration`, shown only while hotspots are on."
+            },
+            {
+              "name": "allow-hotspot-max-agents-control",
+              "fieldName": "allowHotspotMaxAgentsControl",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Learners get a slider for `hotspot-max-agents`, shown only while hotspots are on."
+            },
+            {
+              "name": "allow-hotspot-size-control",
+              "fieldName": "allowHotspotSizeControl",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Learners get a slider for `hotspot-size`, shown only while hotspots are on."
+            },
+            {
+              "name": "allow-community-leave-probability-control",
+              "fieldName": "allowCommunityLeaveProbabilityControl",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Learners get a slider for `community-leave-probability`, shown only while communities are on."
+            }
+          ],
+          "signals": [
+            {
+              "name": "infected",
+              "shape": "number",
+              "description": "Number of people infected right now; in `seir` and `seird` the exposed are not counted."
+            },
+            {
+              "name": "history",
+              "shape": "table",
+              "description": "The curves of the current run: a day column (0, 1, 2 …) and one column per compartment of the model, headed in\nthe widget's language, one row per day; the last row holds the final counts. It starts again when the run restarts."
+            },
+            {
+              "name": "ended",
+              "shape": "boolean",
+              "description": "True once the run is over: no one is exposed or infected any more (in `sirs`, no one is immune either) or\n`simulation-duration` is reached."
+            }
+          ],
+          "dataBlocks": [
+            {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "$id": "https://cdn.jsdelivr.net/npm/@webwriter/epidemic-sim@2/schemas/state.schema.json",
+                "title": "Epidemic simulation data",
+                "description": "The widget's data block, `<script type=\"application/json\" slot=\"data\">`: predefined hotspots and the snapshots that learners save. A block without `version` 1 or a `hotspots` array is ignored as a whole, and entries that lack a required field are skipped. The widget rewrites the block when hotspots or snapshots change, keeping only the keys below. Authors write `version` and `hotspots`; the widget writes the rest.",
+                "type": "object",
+                "required": [
+                  "version",
+                  "hotspots"
+                ],
+                "properties": {
+                  "version": {
+                    "description": "Format version; always 1.",
+                    "const": 1
+                  },
+                  "hotspots": {
+                    "description": "The hotspots on the map, places where people gather. They act only with `hotspots-enabled`. The map labels them H1, H2 … in array order (with `communities-enabled`, C1 … by community), so task texts can name them.",
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/hotspot"
+                    }
+                  },
+                  "nextHotspotId": {
+                    "description": "Id for the next hotspot placed on the map. Written by the widget; it is raised to at least the largest hotspot id plus 1.",
+                    "type": "number"
+                  },
+                  "snapshots": {
+                    "description": "Runs that learners saved for the snapshot gallery. Written by the widget; leave it out when authoring.",
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/snapshot"
+                    }
+                  },
+                  "nextSnapshotId": {
+                    "description": "Number of the next snapshot (`snapshot-<n>`). Written by the widget; it is raised above the largest number in use.",
+                    "type": "number"
+                  }
+                },
+                "$defs": {
+                  "hotspot": {
+                    "description": "A square or rectangular place where people gather.",
+                    "type": "object",
+                    "required": [
+                      "id",
+                      "rect"
+                    ],
+                    "properties": {
+                      "id": {
+                        "description": "Identifies the hotspot; unique among the hotspots. The widget numbers new ones 0, 1, 2 …",
+                        "type": "number"
+                      },
+                      "rect": {
+                        "description": "Position and size in map units (the map is 600 × 360). When used, the sides are clamped to 30–130 and the rectangle is moved inside the map; with `quarantine-enabled` the people's area ends at x = 436, so keep `x + width` at most 436.",
+                        "type": "object",
+                        "required": [
+                          "x",
+                          "y",
+                          "width",
+                          "height"
+                        ],
+                        "properties": {
+                          "x": {
+                            "description": "Left edge in map units, from 0.",
+                            "type": "number"
+                          },
+                          "y": {
+                            "description": "Top edge in map units, from 0.",
+                            "type": "number"
+                          },
+                          "width": {
+                            "description": "Width in map units.",
+                            "type": "number"
+                          },
+                          "height": {
+                            "description": "Height in map units.",
+                            "type": "number"
+                          }
+                        }
+                      },
+                      "communityId": {
+                        "description": "Community cell (0–8, row by row) of the hotspot, or null. Written by the widget; it always follows from the position when used.",
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      }
+                    },
+                    "examples": [
+                      {
+                        "id": 0,
+                        "rect": {
+                          "x": 270,
+                          "y": 150,
+                          "width": 60,
+                          "height": 60
+                        }
+                      }
+                    ]
+                  },
+                  "snapshot": {
+                    "description": "A saved run: its settings, final counts and curves (one value per day).",
+                    "type": "object",
+                    "required": [
+                      "id",
+                      "label",
+                      "createdAt",
+                      "config",
+                      "frameIndex",
+                      "susceptibleHistory",
+                      "infectedHistory"
+                    ],
+                    "properties": {
+                      "id": {
+                        "description": "Identifier, `snapshot-<n>`.",
+                        "type": "string"
+                      },
+                      "label": {
+                        "description": "Name shown in the gallery and used for downloads.",
+                        "type": "string"
+                      },
+                      "createdAt": {
+                        "description": "When it was saved, in milliseconds since 1970 (UTC).",
+                        "type": "number"
+                      },
+                      "estimatedR0": {
+                        "description": "R0 estimated from the curves, or null.",
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "config": {
+                        "description": "The settings of the run by property name, as in a parameter file (`modelType`, `population` …, plus `hotspotCount`). The gallery shows the required ones.",
+                        "type": "object",
+                        "required": [
+                          "modelType",
+                          "population",
+                          "speed",
+                          "infectionProbability",
+                          "recoveryDuration"
+                        ],
+                        "properties": {
+                          "modelType": {
+                            "description": "Compartment model; picks the curves.",
+                            "enum": [
+                              "sir",
+                              "sirs",
+                              "seir",
+                              "sird",
+                              "seird"
+                            ]
+                          },
+                          "population": {
+                            "description": "Number of people; the chart's y-axis maximum.",
+                            "type": "number"
+                          },
+                          "speed": {
+                            "description": "Movement per frame in map units.",
+                            "type": "number"
+                          },
+                          "infectionProbability": {
+                            "description": "Chance of infection per frame and contact.",
+                            "type": "number"
+                          },
+                          "recoveryDuration": {
+                            "description": "Infectious period in frames (24 = 1 day).",
+                            "type": "number"
+                          }
+                        }
+                      },
+                      "frameIndex": {
+                        "description": "Frames run when it was saved (24 = 1 day).",
+                        "type": "number"
+                      },
+                      "epidemicEnded": {
+                        "description": "Whether the run was over.",
+                        "type": "boolean"
+                      },
+                      "susceptibleCount": {
+                        "description": "Susceptible people when saved; default 0.",
+                        "type": "number"
+                      },
+                      "exposedCount": {
+                        "description": "Exposed people when saved; default 0.",
+                        "type": "number"
+                      },
+                      "infectedCount": {
+                        "description": "Infected people when saved; default 0.",
+                        "type": "number"
+                      },
+                      "recoveredCount": {
+                        "description": "Recovered people when saved; default 0.",
+                        "type": "number"
+                      },
+                      "deadCount": {
+                        "description": "Dead people when saved; default 0.",
+                        "type": "number"
+                      },
+                      "susceptibleHistory": {
+                        "description": "Susceptible people per day, from day 0.",
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "exposedHistory": {
+                        "description": "Exposed people per day; used by `seir` and `seird`.",
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "infectedHistory": {
+                        "description": "Infected people per day.",
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "recoveredHistory": {
+                        "description": "Recovered people per day.",
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "deadHistory": {
+                        "description": "Dead people per day; used by `sird` and `seird`.",
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "userHotspots": {
+                        "description": "The hotspots of the run.",
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/$defs/hotspot"
+                        }
+                      }
+                    }
+                  }
+                },
+                "examples": [
+                  {
+                    "version": 1,
+                    "hotspots": [
+                      {
+                        "id": 0,
+                        "rect": {
+                          "x": 60,
+                          "y": 60,
+                          "width": 60,
+                          "height": 60
+                        }
+                      },
+                      {
+                        "id": 1,
+                        "rect": {
+                          "x": 300,
+                          "y": 220,
+                          "width": 80,
+                          "height": 80
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              "description": "Predefined hotspots, and the snapshots that learners save, which the widget writes."
+            }
+          ],
           "tagName": "webwriter-epidemic-sim",
           "customElement": true
         }

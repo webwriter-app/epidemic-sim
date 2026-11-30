@@ -3,6 +3,7 @@ import "mocha/mocha.js"
 import "mocha/mocha.css"
 import {getMochaConfig} from "@webwriter/build/test"
 import {assert} from "chai"
+import {hasShape} from "@webwriter/widget"
 import "../src/widgets/webwriter-epidemic-sim"
 import valid from "./fixtures/parameters.json"
 import invalid from "./fixtures/parameters-invalid.json"
@@ -98,6 +99,11 @@ describe("<webwriter-epidemic-sim> data and integration", function () {
     await until(() => history.get().rows.length >= 2, "history")
     assert.deepEqual(history.get().columns, ["Day", "Susceptible", "Infected", "Recovered"])
     assert.strictEqual(widget.signals.history, history, "stable instance")
+    const declared = (widget.constructor as unknown as {signals: Record<string, {shape: string}>}).signals
+    assert.sameMembers(Object.keys(declared), Object.keys(widget.signals), "each published signal is declared")
+    for (const [name, {shape}] of Object.entries(declared)) {
+      assert.isTrue(hasShape(shape, widget.signals[name as keyof Conversions["signals"]].get()), `${name} has the declared shape ${shape}`)
+    }
     widget.setAttribute("model-type", "seir")
     await until(() => history.get().columns.includes("Exposed"), "columns of the new model")
   })
