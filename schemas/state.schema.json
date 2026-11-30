@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cdn.jsdelivr.net/npm/@webwriter/epidemic-sim@2/schemas/state.schema.json",
+  "title": "Epidemic simulation data",
+  "description": "The widget's data block, `<script type=\"application/json\" slot=\"data\">`: predefined hotspots and the snapshots that learners save. A block without `version` 1 or a `hotspots` array is ignored as a whole, and entries that lack a required field are skipped. The widget rewrites the block when hotspots or snapshots change, keeping only the keys below. Authors write `version` and `hotspots`; the widget writes the rest.",
+  "type": "object",
+  "required": ["version", "hotspots"],
+  "properties": {
+    "version": {
+      "description": "Format version; always 1.",
+      "const": 1
+    },
+    "hotspots": {
+      "description": "The hotspots on the map, places where people gather. They act only with `hotspots-enabled`. The map labels them H1, H2 … in array order (with `communities-enabled`, C1 … by community), so task texts can name them.",
+      "type": "array",
+      "items": {"$ref": "#/$defs/hotspot"}
+    },
+    "nextHotspotId": {
+      "description": "Id for the next hotspot placed on the map. Written by the widget; it is raised to at least the largest hotspot id plus 1.",
+      "type": "number"
+    },
+    "snapshots": {
+      "description": "Runs that learners saved for the snapshot gallery. Written by the widget; leave it out when authoring.",
+      "type": "array",
+      "items": {"$ref": "#/$defs/snapshot"}
+    },
+    "nextSnapshotId": {
+      "description": "Number of the next snapshot (`snapshot-<n>`). Written by the widget; it is raised above the largest number in use.",
+      "type": "number"
+    }
+  },
+  "$defs": {
+    "hotspot": {
+      "description": "A square or rectangular place where people gather.",
+      "type": "object",
+      "required": ["id", "rect"],
+      "properties": {
+        "id": {
+          "description": "Identifies the hotspot; unique among the hotspots. The widget numbers new ones 0, 1, 2 …",
+          "type": "number"
+        },
+        "rect": {
+          "description": "Position and size in map units (the map is 600 × 360). When used, the sides are clamped to 30–130 and the rectangle is moved inside the map; with `quarantine-enabled` the people's area ends at x = 436, so keep `x + width` at most 436.",
+          "type": "object",
+          "required": ["x", "y", "width", "height"],
+          "properties": {
+            "x": {"description": "Left edge in map units, from 0.", "type": "number"},
+            "y": {"description": "Top edge in map units, from 0.", "type": "number"},
+            "width": {"description": "Width in map units.", "type": "number"},
+            "height": {"description": "Height in map units.", "type": "number"}
+          }
+        },
+        "communityId": {
+          "description": "Community cell (0–8, row by row) of the hotspot, or null. Written by the widget; it always follows from the position when used.",
+          "type": ["number", "null"]
+        }
+      },
+      "examples": [{"id": 0, "rect": {"x": 270, "y": 150, "width": 60, "height": 60}}]
+    },
+    "snapshot": {
+      "description": "A saved run: its settings, final counts and curves (one value per day).",
+      "type": "object",
+      "required": ["id", "label", "createdAt", "config", "frameIndex", "susceptibleHistory", "infectedHistory"],
+      "properties": {
+        "id": {"description": "Identifier, `snapshot-<n>`.", "type": "string"},
+        "label": {"description": "Name shown in the gallery and used for downloads.", "type": "string"},
+        "createdAt": {"description": "When it was saved, in milliseconds since 1970 (UTC).", "type": "number"},
+        "estimatedR0": {"description": "R0 estimated from the curves, or null.", "type": ["number", "null"]},
+        "config": {
+          "description": "The settings of the run by property name, as in a parameter file (`modelType`, `population` …, plus `hotspotCount`). The gallery shows the required ones.",
+          "type": "object",
+          "required": ["modelType", "population", "speed", "infectionProbability", "recoveryDuration"],
+          "properties": {
+            "modelType": {"description": "Compartment model; picks the curves.", "enum": ["sir", "sirs", "seir", "sird", "seird"]},
+            "population": {"description": "Number of people; the chart's y-axis maximum.", "type": "number"},
+            "speed": {"description": "Movement per frame in map units.", "type": "number"},
+            "infectionProbability": {"description": "Chance of infection per frame and contact.", "type": "number"},
+            "recoveryDuration": {"description": "Infectious period in frames (24 = 1 day).", "type": "number"}
+          }
+        },
+        "frameIndex": {"description": "Frames run when it was saved (24 = 1 day).", "type": "number"},
+        "epidemicEnded": {"description": "Whether the run was over.", "type": "boolean"},
+        "susceptibleCount": {"description": "Susceptible people when saved; default 0.", "type": "number"},
+        "exposedCount": {"description": "Exposed people when saved; default 0.", "type": "number"},
+        "infectedCount": {"description": "Infected people when saved; default 0.", "type": "number"},
+        "recoveredCount": {"description": "Recovered people when saved; default 0.", "type": "number"},
+        "deadCount": {"description": "Dead people when saved; default 0.", "type": "number"},
+        "susceptibleHistory": {"description": "Susceptible people per day, from day 0.", "type": "array", "items": {"type": "number"}},
+        "exposedHistory": {"description": "Exposed people per day; used by `seir` and `seird`.", "type": "array", "items": {"type": "number"}},
+        "infectedHistory": {"description": "Infected people per day.", "type": "array", "items": {"type": "number"}},
+        "recoveredHistory": {"description": "Recovered people per day.", "type": "array", "items": {"type": "number"}},
+        "deadHistory": {"description": "Dead people per day; used by `sird` and `seird`.", "type": "array", "items": {"type": "number"}},
+        "userHotspots": {"description": "The hotspots of the run.", "type": "array", "items": {"$ref": "#/$defs/hotspot"}}
+      }
+    }
+  },
+  "examples": [
+    {"version": 1, "hotspots": [{"id": 0, "rect": {"x": 60, "y": 60, "width": 60, "height": 60}}, {"id": 1, "rect": {"x": 300, "y": 220, "width": 80, "height": 80}}]}
+  ]
+}

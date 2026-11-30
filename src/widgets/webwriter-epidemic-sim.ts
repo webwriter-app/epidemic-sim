@@ -52,34 +52,24 @@ import {PrintImages} from "../components/print-images"
 import {ThemeAccent} from "../components/theme-accent"
 
 /**
- * Agent-based epidemic simulation with a live chart, a simulation map and optional interventions.
+ * Agent-based epidemic simulation: people are dots that move on a 600 × 360 map and infect each other within a
+ * radius, while a live chart plots the compartments of the chosen model (SIR, SIRS, SEIR, SIRD or SEIRD). Use it to
+ * explore how a disease spreads and what quarantine, hotspots (places where people gather) or communities change.
+ * Configure it with attributes; its only, optional child is the data block with predefined hotspots. Durations are
+ * in frames (24 frames = 1 day), probabilities are decimals. Learners see the map, the chart and their buttons (run,
+ * reset, snapshots, insights, fullscreen), and a sidebar control only for each setting that an `allow-…-control`
+ * attribute gives them. The run starts by itself and is random, so curves differ between runs.
  *
- * People are dots on a map; an infected dot within the infection radius of a susceptible one may infect it.
- * The model (SIR, SIRS, SEIR, SIRD, SEIRD) decides which states exist. Learners can switch on quarantine,
- * hotspots (places where people gather) and communities, save snapshots of the curves and read key figures
- * such as R0 in the insights panel. Authors set the parameters in the options panel; each has an
- * `allow-...-control` attribute that shows it in the learners' sidebar.
+ * @data {schemas/state.schema.json} - Predefined hotspots, and the snapshots that learners save, which the widget writes.
  *
- * The simulation runs 24 frames per day. Durations are stored in frames and shown in days (120 frames are 5 days).
- * Settings are attributes. Hotspots and snapshots are JSON in a direct data block (`<script slot="data">`);
- * snapshots hold only the curve data, so documents stay small.
- *
- * Input: everything works with mouse, touch and keyboard. On the map, Enter selects the next hotspot (Shift+Enter
- * the previous one), the arrow keys move the selected hotspot (Shift for fine steps), Delete removes it and
- * Escape ends placing. Placing and deleting also have visible buttons, so no right click is needed.
- *
- * Data: the curves export as CSV (`text/csv`) or a native `table`; the parameters export and import as JSON (`.json`, the
- * setting names, for example `{"modelType": "seir", "population": 300}`). An import checks every value first and
- * changes nothing when one is wrong; hotspots and snapshots are not in the file. Signals for other widgets:
- * `infected` (number of infected people), `history` (table: day column and one column per compartment, one row
- * per day) and `ended` (boolean). Connect a chart widget to `#id[history]`.
- *
- * Layout: 300 to 2100 px wide; controls move below the map under 640 px, curves and map sit side by side from 1100 px.
- * Theme: text uses `--ww-text-color` and `--ww-font-family`, hotspots use `--ww-theme-accent-1`; the state colors stay fixed.
- * Print: curves and map print as pictures of their current state with the parameter values; buttons are hidden.
+ * @fires optionschange - Bubbles when `model-type` changes, so that the editor shows the settings of the new model.
  *
  * @part chart - The card around the curves.
  * @part map - The card around the simulation map.
+ *
+ * @cssprop --ww-theme-accent-1 - Color of the hotspots, the placing tool and the map's focus ring; default `#7c3aed`.
+ * @cssprop --ww-text-color - Text color; default `#1a1a1a`.
+ * @cssprop --ww-font-family - Font of the texts; default the system UI font.
  */
 @customElement("webwriter-epidemic-sim")
 export class WebwriterEpidemicSim extends Settings(LitElementWw, SETTINGS) {
@@ -100,6 +90,22 @@ export class WebwriterEpidemicSim extends Settings(LitElementWw, SETTINGS) {
     "sl-option": SlOption,
   }
 
+  /** Signals that other widgets connect to as `#id[name]`. They describe the current run and are not stored in the document. */
+  static signals = {
+    /** Number of people infected right now; in `seir` and `seird` the exposed are not counted. */
+    infected: {shape: "number", label: "Infected"},
+    /**
+     * The curves of the current run: a day column (0, 1, 2 …) and one column per compartment of the model, headed in
+     * the widget's language, one row per day; the last row holds the final counts. It starts again when the run restarts.
+     */
+    history: {shape: "table", label: "History"},
+    /**
+     * True once the run is over: no one is exposed or infected any more (in `sirs`, no one is immune either) or
+     * `simulation-duration` is reached.
+     */
+    ended: {shape: "boolean", label: "Ended"},
+  }
+
   static optionGroups = OPTION_GROUPS
   static actions = DATA_ACTIONS
   static convertFrom = {".json": importParameters}
@@ -118,6 +124,7 @@ export class WebwriterEpidemicSim extends Settings(LitElementWw, SETTINGS) {
   })
   public readonly msg = this.localize.msg;
   #published = new PublishedSignals()
+  /** The published signals, as `static signals` declares them. */
   readonly signals = this.#published.signals
   #permissions = new Permissions(this)
   #drag = new Drag(this)
@@ -266,7 +273,8 @@ export class WebwriterEpidemicSim extends Settings(LitElementWw, SETTINGS) {
       this.snapshotActions.drawCharts()
     }
     if (changed.has("population") && changed.get("population") !== undefined) {
-      this.reseedPopulation()
+      // A new population starts a new run, so that the curves, the elapsed time and the duration start together.
+      this.restartSimulation()
       return
     }
     if (changed.has("modelType") && changed.get("modelType") !== undefined) {
@@ -371,15 +379,6 @@ export class WebwriterEpidemicSim extends Settings(LitElementWw, SETTINGS) {
     }
     ;(this as unknown as Record<string, SimulationConfig[K]>)[key as string] = value
     this.requestUpdateAndRedrawSimulationWhenPaused()
-  }
-
-  private reseedPopulation(): void {
-    resetChart(this.chartCanvas)
-    this.chartRuntime.reset()
-    this.initializeAgents(this.run.frameIndex)
-    this.updateEpidemicCounts()
-    this.drawChart()
-    this.redrawSimulationWhenPaused()
   }
 
   private startLoop(): void { void this.#playback.play() }
@@ -511,18 +510,22 @@ export class WebwriterEpidemicSim extends Settings(LitElementWw, SETTINGS) {
     this.#published.publish(this.run.counts, this.chartRuntime.epidemicEnded, this.chartRuntime.revision, () => this.historyTable())
   }
 
+  /** The curves of the current run as `{columns, rows}`: a day column and one column per compartment, one row per day. */
   historyTable(): HistoryTable {
     return buildHistoryTable(this.msg("Day"), this.chartRuntime.buildSeries(this.config))
   }
 
+  /** Deletes all saved snapshots from the data block; authors find it as an action in the options panel. */
   clearSnapshots(): void {
     this.snapshotActions.deleteAll()
   }
 
+  /** Removes all hotspots from the map and the data block; authors find it as an action in the options panel. */
   removeHotspots(): void {
     this.hotspotEditing.removeAll()
   }
 
+  /** The current settings by property name (`modelType`, `population` …), the values that the `.json` export holds. */
   parameterValues(): ParameterValues {
     return this.config as unknown as ParameterValues
   }

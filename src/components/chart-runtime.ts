@@ -61,6 +61,7 @@ export class ChartRuntime {
   /** Counts the changes of the stored curves, so that a reader can tell cheaply whether they changed. */
   revision = 0
   private hasUndrawnPoint = false
+  private endedBetweenDays = false
 
   reset(): void {
     this.susceptibleHistory = resetHistory()
@@ -84,16 +85,22 @@ export class ChartRuntime {
       this.hadInfection = true
     }
 
+    const waveEnded = (this.hadInfection && waveFinished) || simulationDurationReached
     if (this.epidemicEnded) {
-      return
+      if (waveEnded) {
+        return
+      }
+      // The run goes on, for example with a longer simulation duration: a final point between two days is dropped.
+      this.epidemicEnded = false
+      if (this.endedBetweenDays) {
+        this.histories().forEach((history) => history.pop())
+        this.revision += 1
+      }
     }
 
-    const waveEnded = (this.hadInfection && waveFinished) || simulationDurationReached
+    // The last point of a run is kept even between two days, so that the curves end at the final counts.
     const isFullDayCheckpoint = frameIndex % FRAMES_PER_DAY === 0
-    if (!isFullDayCheckpoint) {
-      if (waveEnded) {
-        this.epidemicEnded = true
-      }
+    if (!isFullDayCheckpoint && !waveEnded) {
       return
     }
 
@@ -106,7 +113,12 @@ export class ChartRuntime {
     this.revision += 1
     if (waveEnded) {
       this.epidemicEnded = true
+      this.endedBetweenDays = !isFullDayCheckpoint
     }
+  }
+
+  private histories(): number[][] {
+    return [this.susceptibleHistory, this.exposedHistory, this.infectedHistory, this.recoveredHistory, this.deadHistory]
   }
 
   takeUndrawnPoint(): boolean {

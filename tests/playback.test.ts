@@ -53,6 +53,45 @@ describe("<webwriter-epidemic-sim> playback", function () {
     await until(() => widget.isRunning && widget.run.frameIndex > 0 && widget.run.frameIndex < 24, "a fresh run")
   })
 
+  it("ends the curves at the final counts, also between two days", async function () {
+    const widget = await mount(`simulation-duration="30" population="60"`)
+    await until(() => !widget.isRunning, "the run to end")
+    const chart = (widget as any).chartRuntime
+    assert.strictEqual(widget.run.frameIndex, 30)
+    assert.lengthOf(chart.infectedHistory, 3, "days 0 and 1 and the end at frame 30")
+    const counts = (widget as any).run.counts
+    assert.deepEqual(
+      [chart.susceptibleHistory.at(-1), chart.infectedHistory.at(-1), chart.recoveredHistory.at(-1)],
+      [counts.susceptible, counts.infected, counts.recovered],
+    )
+    assert.lengthOf(widget.historyTable().rows, 3, "the exported table ends there too")
+  })
+
+  it("goes on recording when a run continues with a longer duration", async function () {
+    const widget = await mount(`simulation-duration="30" population="60"`)
+    await until(() => !widget.isRunning, "the run to end")
+    const chart = (widget as any).chartRuntime
+    widget.simulationDuration = 72
+    await widget.updateComplete
+    playButton(widget).click()
+    await until(() => widget.run.frameIndex >= 50, "the run to go on")
+    assert.isFalse(chart.epidemicEnded, "the run counts as running again")
+    assert.lengthOf(chart.infectedHistory, 3, "the point between two days made way for day 2")
+    await until(() => !widget.isRunning, "the longer run to end")
+    assert.strictEqual(widget.run.frameIndex, 72)
+    assert.lengthOf(chart.infectedHistory, 4, "one point per day up to day 3")
+  })
+
+  it("starts a new run when the population changes", async function () {
+    const widget = await mount(`population="300"`)
+    await until(() => widget.run.frameIndex > 60, "a few days")
+    widget.population = 400
+    await widget.updateComplete
+    assert.strictEqual(widget.run.agents.length, 400)
+    assert.isBelow(widget.run.frameIndex, 24, "the time starts again with the new population")
+    assert.lengthOf((widget as any).chartRuntime.infectedHistory, 1, "the curves start at day 0")
+  })
+
   it("runs nothing while the widget is off screen", async function () {
     const widget = await mount(snippet)
     await until(() => widget.run.frameIndex > 2, "running")
