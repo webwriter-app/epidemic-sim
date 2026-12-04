@@ -8,6 +8,6 @@
 <unit id="label"><segment><source>Epidemic Simulation</source><target>Simulation d'épidémie</target></segment></unit>
 </file>
 <file id="./snippets/corona-verlauf.html" original="./snippets/corona-verlauf.html">
-<unit id="label"><segment><source>Flatten the Curve (COVID-19 SEIRD)</source><target>Aplatir la courbe (modèle SEIRD pour la COVID-19)</target></segment></unit>
+<unit id="label"><segment><source>Flatten the Curve</source><target>Aplatir la courbe (modèle SEIRD pour la COVID-19)</target></segment></unit>
 </file>
 </xliff>
