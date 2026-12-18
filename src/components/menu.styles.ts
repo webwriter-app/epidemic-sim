@@ -10,7 +10,7 @@ export const sideMenuStyles: CSSResult = css`
   .side-menu__title { margin: 0; font-size: 1rem; flex: 1; min-width: 0; }
   .side-menu__title-switch { --width: 36px; --height: 20px; flex-shrink: 0; display: inline-flex; align-items: center; align-self: center; margin: 0; }
   .side-menu__title-switch::part(base) { margin: 0; line-height: 0; }
-  .side-menu__title-switch::part(label) { display: none; margin: 0; }
+  .side-menu__title-switch::part(label) { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; }
   .side-menu__section { display: grid; gap: 8px; border-top: 1px solid #e5e7eb; padding-top: 10px; margin-top: 10px; }
   .side-menu__section:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
   .widget-shell.has-menu .side-menu { padding-top: 55px; }
@@ -28,58 +28,6 @@ export const sideMenuStyles: CSSResult = css`
   .side-menu sl-range { width: 100%; }
   .side-menu sl-select { width: 100%; }
   .side-menu sl-select::part(combobox) { width: 100%; }
-
-  :host(.ww-beforeprint) .widget-shell.has-menu,
-  :host(.ww-printable) .widget-shell.has-menu {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 220px;
-    grid-template-rows: auto auto;
-    column-gap: 8px;
-    align-items: start;
-    overflow: visible;
-    --side-menu-width: 220px;
-  }
-  :host(.ww-beforeprint) .widget-shell.has-menu .print-hint,
-  :host(.ww-printable) .widget-shell.has-menu .print-hint {
-    grid-column: 1 / -1;
-  }
-  :host(.ww-beforeprint) .widget-shell.has-menu .main-content,
-  :host(.ww-printable) .widget-shell.has-menu .main-content {
-    padding-right: 0;
-    grid-column: 1;
-    height: auto;
-  }
-  :host(.ww-beforeprint) .side-panel,
-  :host(.ww-printable) .side-panel {
-    display: contents;
-  }
-  :host(.ww-beforeprint) .side-menu,
-  :host(.ww-printable) .side-menu {
-    position: static;
-    width: auto;
-    height: auto;
-    max-height: none;
-    overflow: visible;
-    box-shadow: none;
-    padding: 6px 8px;
-    font-size: 0.75rem;
-    grid-column: 2;
-    grid-row: 2;
-  }
-  :host(.ww-beforeprint) .side-menu__title,
-  :host(.ww-printable) .side-menu__title {
-    font-size: 0.85rem;
-  }
-  :host(.ww-beforeprint) .side-menu__section,
-  :host(.ww-printable) .side-menu__section {
-    gap: 4px;
-    padding-top: 6px;
-    margin-top: 6px;
-  }
-  :host(.ww-beforeprint) .side-menu__control-head,
-  :host(.ww-printable) .side-menu__control-head {
-    font-size: 0.72rem;
-  }
 
   @media print {
     .widget-shell.has-menu {

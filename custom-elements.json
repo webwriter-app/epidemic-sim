@@ -46,33 +46,32 @@
             },
             {
               "kind": "field",
-              "name": "optionGroups",
-              "static": true,
-              "default": "OPTION_GROUPS"
-            },
-            {
-              "kind": "field",
-              "name": "actions",
-              "static": true,
-              "default": "DATA_ACTIONS"
-            },
-            {
-              "kind": "field",
-              "name": "convertFrom",
+              "name": "conversions",
               "type": {
                 "text": "object"
               },
               "static": true,
-              "default": "{\".json\": importParameters}"
+              "default": "{ table: { to: exportHistoryTable } }"
             },
             {
-              "kind": "field",
-              "name": "convertTo",
-              "type": {
-                "text": "object"
-              },
-              "static": true,
-              "default": "{\"text/csv\": exportHistoryCsv, \".json\": exportParameters, table: exportHistoryTable}"
+              "kind": "method",
+              "name": "importParameters",
+              "parameters": [
+                {
+                  "name": "[file]",
+                  "type": {
+                    "text": "File[]"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "exportHistoryCsv"
+            },
+            {
+              "kind": "method",
+              "name": "exportParameters"
             },
             {
               "kind": "field",
@@ -88,12 +87,6 @@
               "name": "msg",
               "privacy": "public",
               "readonly": true
-            },
-            {
-              "kind": "field",
-              "name": "signals",
-              "readonly": true,
-              "description": "The published signals, as `static signals` declares them."
             },
             {
               "kind": "field",

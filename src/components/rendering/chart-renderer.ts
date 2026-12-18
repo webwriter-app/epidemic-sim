@@ -1,3 +1,4 @@
+import {html, nothing, render} from "lit"
 import { sourceMsg } from "../../../localization/localizer";
 import type { MsgFn } from "@lit/localize";
 import {CategoryScale, Chart, LineController, LineElement, LinearScale, Legend, PointElement, Tooltip} from "chart.js"
@@ -10,6 +11,24 @@ export interface ChartSeries {
   color: string
   dash?: number[]
   lineWidth?: number
+}
+
+/** Expose the same days and visible curves as the plot, including after a legend toggle. */
+function renderValues(chart: Chart<"line", number[], string>) {
+  const target = chart.canvas.parentElement?.querySelector<HTMLElement>(".chart-values")
+  if (!target) return
+  const lines = chart.data.datasets.filter((_, index) => chart.isDatasetVisible(index))
+  const days = chart.data.labels ?? []
+  const scale = chart.options.scales?.x
+  const title = scale?.title?.text
+  render(!lines.length || !days.length ? nothing : html`
+    <table>
+      <caption>${chart.canvas.getAttribute("aria-label")}</caption>
+      <thead><tr><th scope="col">${title}</th>${lines.map(line => html`<th scope="col">${line.label}</th>`)}</tr></thead>
+      <tbody>${days.map((day, i) => html`<tr>
+        <th scope="row">${day}</th>${lines.map(line => html`<td>${line.data[i] ?? ""}</td>`)}
+      </tr>`)}</tbody>
+    </table>`, target)
 }
 
 export function drawChart(
@@ -27,6 +46,7 @@ export function drawChart(
     const parent = canvas.parentElement
     chart = new Chart(canvas, {
       type: "line",
+      plugins: [{id: "epidemic-values", afterUpdate: chart => renderValues(chart as Chart<"line", number[], string>)}],
       data: {
         labels,
         datasets: [],

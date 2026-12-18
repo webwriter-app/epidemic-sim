@@ -1,62 +1,85 @@
+import type {Playback} from "@webwriter/lit/playback"
 import type {ReactiveControllerHost} from "lit"
 
 type PrintCanvases = {chart: HTMLCanvasElement | null; map: HTMLCanvasElement | null}
 
 /**
  * Canvases can print blank, so the print view shows pictures of them. The pictures are taken when the browser
- * announces printing and dropped afterwards; an empty string means the canvas had no size.
+ * announces printing and dropped afterwards.
  */
 export class PrintImages {
   images: {chart: string; map: string} | null = null
 
+  private pendingSize?: MutationObserver
+
   constructor(
-    private readonly host: ReactiveControllerHost,
-    private readonly callbacks: {getCanvases: () => PrintCanvases; drawMap: () => void; drawChart: () => void},
+    private readonly host: HTMLElement & ReactiveControllerHost,
+    private readonly callbacks: {
+      playback: Playback
+      getCanvases: () => PrintCanvases
+      drawMap: () => void
+      drawChart: () => void
+    },
   ) {}
 
   listen(signal: AbortSignal): void {
-    window.addEventListener("beforeprint", this.capture, {signal})
-    window.addEventListener("afterprint", this.release, {signal})
-    window.matchMedia("print").addEventListener("change", this.onMediaChange, {signal})
-  }
+    const win = this.host.ownerDocument.defaultView
+    if (!win || signal.aborted) return
+    const media = win.matchMedia("print")
+    const {playback} = this.callbacks
+    let announced = false
+    let active = false
+    let resume = false
 
-  /** WebWriter marks the host with a class while it prints. */
-  syncWithHostClass(printing: boolean): void {
-    if (printing) {
-      if (!this.images) {
+    // A print dialog can announce printing before the media query changes.
+    // Keep one snapshot and restore the original playback state when both end.
+    const sync = () => {
+      const printing = !signal.aborted && (announced || media.matches)
+      if (active === printing) return
+      active = printing
+      if (printing) {
+        resume = !playback.paused
+        playback.pause()
         this.capture()
+      } else {
+        this.pendingSize?.disconnect()
+        this.pendingSize = undefined
+        this.images = null
+        this.host.requestUpdate()
+        if (resume) void playback.play()
       }
-    } else if (this.images && !window.matchMedia("print").matches) {
-      this.release()
     }
+    win.addEventListener("beforeprint", () => { announced = true; sync() }, {signal})
+    win.addEventListener("afterprint", () => { announced = false; sync() }, {signal})
+    media.addEventListener("change", sync, {signal})
+    signal.addEventListener("abort", sync, {once: true})
+    sync()
   }
 
-  private capture = (): void => {
+  private capture(): void {
     const {chart, map} = this.callbacks.getCanvases()
     if (!chart || !map) {
       return
     }
-    const picture = (canvas: HTMLCanvasElement) => (canvas.width > 0 && canvas.height > 0 ? canvas.toDataURL("image/png") : "")
+    // When mounted directly in print media, Chart.js can still be waiting
+    // for the panel to lay out. Leave the canvases visible until it sizes them.
+    if (!chart.width || !chart.height) {
+      this.pendingSize = new MutationObserver(() => {
+        if (!chart.width || !chart.height) return
+        this.pendingSize?.disconnect()
+        this.pendingSize = undefined
+        this.capture()
+      })
+      this.pendingSize.observe(chart, {attributeFilter: ["width", "height"]})
+      return
+    }
     try {
       this.callbacks.drawMap()
-      this.images = {chart: picture(chart), map: picture(map)}
+      this.callbacks.drawChart()
+      this.images = {chart: chart.toDataURL("image/png"), map: map.toDataURL("image/png")}
     } catch {
       this.images = null
     }
     this.host.requestUpdate()
-  }
-
-  private release = (): void => {
-    this.images = null
-    this.host.requestUpdate()
-  }
-
-  private onMediaChange = (event: MediaQueryListEvent): void => {
-    if (event.matches) {
-      this.capture()
-      this.callbacks.drawChart()
-    } else {
-      this.release()
-    }
   }
 }

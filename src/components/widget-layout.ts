@@ -65,7 +65,8 @@ export function renderWidgetLayout(input: WidgetLayoutInput, msg: MsgFn = source
         <section class="layout ${input.hotspotsEnabled ? "layout--hotspots" : ""}">
           <sl-card class="panel panel--chart" part="chart">
             <div class="chart-wrap" @contextmenu=${input.onChartContextMenu}>
-              <canvas id="chart-canvas"></canvas>
+              <canvas id="chart-canvas" role="img" aria-label=${input.insightsTitle}></canvas>
+              <div class="chart-values"></div>
               ${input.printImages?.chart ? html`<img class="print-image" alt="" src=${input.printImages.chart}>` : null}
             </div>
           </sl-card>

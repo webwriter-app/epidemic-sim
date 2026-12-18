@@ -5,12 +5,13 @@ import {getMochaConfig} from "@webwriter/build/test"
 import {assert} from "chai"
 import "../src/widgets/webwriter-epidemic-sim"
 
-import {cleanup, mount, until, frame, snippet, playButton, resetButton} from "./helpers"
+import {cleanup, observeTestViewport, mount, until, frame, snippet, playButton, resetButton} from "./helpers"
 
 mocha.setup(getMochaConfig())
 
 describe("<webwriter-epidemic-sim> playback", function () {
   this.timeout(30000)
+  observeTestViewport()
   afterEach(cleanup)
 
   it("starts by itself and advances its frames", async function () {
@@ -65,6 +66,12 @@ describe("<webwriter-epidemic-sim> playback", function () {
       [counts.susceptible, counts.infected, counts.recovered],
     )
     assert.lengthOf(widget.historyTable().rows, 3, "the exported table ends there too")
+    ;(widget as any).drawChart()
+    const table = widget.shadowRoot!.querySelector<HTMLTableElement>(".chart-values table")!
+    assert.isNotEmpty(table.caption!.textContent)
+    assert.lengthOf(table.tBodies[0].rows, 3)
+    assert.equal(table.tBodies[0].rows[2].cells[0].scope, "row")
+    assert.equal(table.tBodies[0].rows[2].cells[2].textContent, String(counts.infected))
   })
 
   it("goes on recording when a run continues with a longer duration", async function () {
@@ -107,11 +114,19 @@ describe("<webwriter-epidemic-sim> playback", function () {
   it("stops for print and ends the loop on disconnect", async function () {
     const widget = await mount(snippet)
     await until(() => widget.run.frameIndex > 2, "running")
-    widget.classList.add("ww-beforeprint")
+    const win = widget.ownerDocument.defaultView!
+    win.dispatchEvent(new Event("beforeprint"))
+    win.dispatchEvent(new Event("beforeprint"))
     await until(() => !widget.isRunning, "stop for print")
-    widget.classList.remove("ww-beforeprint")
-    playButton(widget).click()
+    win.dispatchEvent(new Event("afterprint"))
     await until(() => widget.isRunning, "running again")
+    playButton(widget).click()
+    await until(() => !widget.isRunning, "paused by the learner")
+    win.dispatchEvent(new Event("beforeprint"))
+    win.dispatchEvent(new Event("afterprint"))
+    assert.isFalse(widget.isRunning, "a paused simulation stays paused")
+    playButton(widget).click()
+    await until(() => widget.isRunning, "resumed by the learner")
     const parent = widget.parentElement!
     widget.remove()
     const held = widget.run.frameIndex

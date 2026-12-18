@@ -8,38 +8,37 @@ import "../src/widgets/webwriter-epidemic-sim"
 import valid from "./fixtures/parameters.json"
 import invalid from "./fixtures/parameters-invalid.json"
 
-import {cleanup, mount, until, frame, type Widget} from "./helpers"
+import {cleanup, observeTestViewport, mount, until, frame, type Widget} from "./helpers"
 
 mocha.setup(getMochaConfig())
 
 type Handler<Result, Args extends unknown[] = []> = (this: unknown, ...args: Args) => Result
 type Conversions = {
+  importParameters(files: File[]): Promise<() => void>
+  exportHistoryCsv(): File | null
+  exportParameters(): File
   clearSnapshots(): void
   removeHotspots(): void
-  signals: {infected: {get(): number}; ended: {get(): boolean}; history: {get(): {columns: string[]; rows: unknown[][]}}}
   snapshotActions: {create(): void}
   snapshotService: {snapshots: unknown[]}
 }
 // The conversions run with the widget as `this`, as the editor calls them.
 const maps = (widget: Widget) => widget.constructor as unknown as {
-  convertFrom: {".json": Handler<Promise<() => void>, [File]>}
-  convertTo: {"text/csv": Handler<File | null>; ".json": Handler<File>; table: Handler<HTMLTableElement | null>}
+  conversions: {table: {to: Handler<HTMLTableElement | null>}}
 }
 const api = (widget: Widget) => Object.assign(widget as unknown as Widget & Conversions, {
-  exportHistoryCsv: () => maps(widget).convertTo["text/csv"].call(widget),
-  exportParameters: () => maps(widget).convertTo[".json"].call(widget),
-  toTable: () => maps(widget).convertTo.table.call(widget),
-  importParameters: (file: File) => maps(widget).convertFrom[".json"].call(widget, file),
+  toTable: () => maps(widget).conversions.table.to.call(widget),
 })
 const json = (value: unknown) => new File([JSON.stringify(value)], "parameters.json", {type: "application/json"})
 
 describe("<webwriter-epidemic-sim> data and integration", function () {
   this.timeout(30000)
+  observeTestViewport()
   afterEach(cleanup)
 
   it("exports the curves as CSV and as a native table", async function () {
     const widget = api(await mount(""))
-    await until(() => widget.signals.history.get().rows.length >= 2, "two days of history")
+    await until(() => widget.signals.history.signal.get().rows.length >= 2, "two days of history")
     const file = widget.exportHistoryCsv()!
     assert.equal(file.name, "epidemic-history.csv")
     assert.equal(file.type, "text/csv")
@@ -49,13 +48,13 @@ describe("<webwriter-epidemic-sim> data and integration", function () {
     assert.match(first, /^0,\d+,\d+,\d+$/)
     const table = widget.toTable()!
     assert.equal(table.tagName, "TABLE")
-    assert.deepEqual([...table.querySelectorAll("thead th")].map(cell => cell.textContent), header.split(","))
+    assert.deepEqual([...table.querySelectorAll('thead th[scope="col"]')].map(cell => cell.textContent), header.split(","))
     assert.isAtLeast(table.querySelectorAll("tbody tr").length, 2)
   })
 
   it("imports a parameter file and ignores unknown keys", async function () {
     const widget = api(await mount(""))
-    const apply = await widget.importParameters(json(valid))
+    const apply = await widget.importParameters([json(valid)])
     assert.notEqual(widget.population, 300, "nothing changes before the apply function runs")
     apply()
     await widget.updateComplete
@@ -69,7 +68,7 @@ describe("<webwriter-epidemic-sim> data and integration", function () {
     const widget = api(await mount(""))
     for (const file of [json(invalid), json({}), json([1]), new File(["{"], "broken.json")]) {
       let message = ""
-      await widget.importParameters(file).catch((error: Error) => { message = error.message })
+      await widget.importParameters([file]).catch((error: Error) => { message = error.message })
       assert.isNotEmpty(message)
     }
     assert.equal(widget.population, 240)
@@ -81,7 +80,7 @@ describe("<webwriter-epidemic-sim> data and integration", function () {
     const file = source.exportParameters()
     assert.equal(file.name, "epidemic-parameters.json")
     const target = api(await mount(""))
-    ;(await target.importParameters(file))()
+    ;(await target.importParameters([file]))()
     await target.updateComplete
     const keys = Object.keys(JSON.parse(await file.text())) as (keyof Widget)[]
     assert.isAtLeast(keys.length, 15, "every parameter is exported")
@@ -93,16 +92,17 @@ describe("<webwriter-epidemic-sim> data and integration", function () {
 
   it("publishes the signals", async function () {
     const widget = api(await mount("population=\"100\""))
-    const {infected, ended, history} = widget.signals
+    const infected = widget.signals.infected.signal
+    const ended = widget.signals.ended.signal
+    const history = widget.signals.history.signal
     assert.isNumber(infected.get())
     assert.isBoolean(ended.get())
     await until(() => history.get().rows.length >= 2, "history")
     assert.deepEqual(history.get().columns, ["Day", "Susceptible", "Infected", "Recovered"])
-    assert.strictEqual(widget.signals.history, history, "stable instance")
-    const declared = (widget.constructor as unknown as {signals: Record<string, {shape: string}>}).signals
-    assert.sameMembers(Object.keys(declared), Object.keys(widget.signals), "each published signal is declared")
-    for (const [name, {shape}] of Object.entries(declared)) {
-      assert.isTrue(hasShape(shape, widget.signals[name as keyof Conversions["signals"]].get()), `${name} has the declared shape ${shape}`)
+    assert.strictEqual(widget.signals.history.signal, history, "stable instance")
+    assert.hasAllKeys(widget.signals, ["infected", "history", "ended"])
+    for (const [name, {shape, signal}] of Object.entries(widget.signals)) {
+      assert.isTrue(hasShape(shape, signal.get()), `${name} has the declared shape ${shape}`)
     }
     widget.setAttribute("model-type", "seir")
     await until(() => history.get().columns.includes("Exposed"), "columns of the new model")

@@ -260,6 +260,38 @@
 <trans-unit id="s542603d2f3836073">
   <source>Probability of leaving the community</source>
 <target>சமூகத்தை விட்டு வெளியேறும் நிகழ்தகவு</target></trans-unit>
+      <trans-unit id="sb8c878135ee917b1">
+        <source>The file is not valid JSON.</source>
+        <target>கோப்பு செல்லுபடியாகும் JSON வடிவில் இல்லை.</target>
+      </trans-unit>
+      <trans-unit id="s0fc1304ed90df084">
+        <source>The file holds no epidemic simulation parameters.</source>
+        <target>கோப்பில் தொற்றுநோய் உருவகப்படுத்தலுக்கான அளவுருக்கள் இல்லை.</target>
+      </trans-unit>
+      <trans-unit id="s4ede8b15c20a850a">
+        <source>A parameter value is invalid or out of range</source>
+        <target>ஓர் அளவுருவின் மதிப்பு தவறானது அல்லது வரம்புக்கு வெளியே உள்ளது</target>
+      </trans-unit>
+      <trans-unit id="sbd87c0d8ff98e274">
+        <source>Saved data</source>
+        <target>சேமித்த தரவு</target>
+      </trans-unit>
+      <trans-unit id="s841902ec56603b94">
+        <source>Delete all snapshots</source>
+        <target>எல்லா நிலைப் பிரதிகளையும் நீக்கு</target>
+      </trans-unit>
+      <trans-unit id="sa46de7b64438e49d">
+        <source>Delete all saved snapshots from this document?</source>
+        <target>இந்த ஆவணத்தில் சேமித்த எல்லா நிலைப் பிரதிகளையும் நீக்கவா?</target>
+      </trans-unit>
+      <trans-unit id="sf078f3e64b258a5e">
+        <source>Remove all hotspots</source>
+        <target>எல்லாத் தொற்று மையங்களையும் அகற்று</target>
+      </trans-unit>
+      <trans-unit id="s1048a98edab7139c">
+        <source>Remove all hotspots from the map?</source>
+        <target>வரைபடத்திலிருந்து எல்லாத் தொற்று மையங்களையும் அகற்றவா?</target>
+      </trans-unit>
 </body>
 </file>
 </xliff>

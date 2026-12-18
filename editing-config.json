@@ -298,14 +298,7 @@
       "sw": "Epidemic Sim",
       "ha": "Kwaikwayon annoba",
       "af": "Epidemiesimulasie"
-    },
-    "importFormats": [
-      ".json"
-    ],
-    "exportFormats": [
-      "text/csv",
-      ".json"
-    ]
+    }
   },
   "./snippets/corona-verlauf.html": {
     "label": {

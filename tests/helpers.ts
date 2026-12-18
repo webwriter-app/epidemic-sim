@@ -9,6 +9,21 @@ export type Widget = Omit<WebwriterEpidemicSim, "run" | "isRunning" | "hotspotEd
   hotspotSelection: {placementActive: boolean}
 }
 
+/** Checks & Tests places its frame outside the top-level viewport. Measure genuine
+ * intersections in the test document so the simulation can leave and reenter it. */
+export function observeTestViewport() {
+  if (window === window.top) return
+  const NativeObserver = window.IntersectionObserver
+  before(() => {
+    window.IntersectionObserver = class extends NativeObserver {
+      constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
+        super(callback, {root: document, ...options})
+      }
+    }
+  })
+  after(() => { window.IntersectionObserver = NativeObserver })
+}
+
 export const frame = () => new Promise<void>(resolve => requestAnimationFrame(() => resolve()))
 
 export async function until(condition: () => unknown, message = "condition", limit = 20000) {

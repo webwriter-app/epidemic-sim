@@ -260,6 +260,38 @@
 <trans-unit id="s542603d2f3836073">
   <source>Probability of leaving the community</source>
 <target>ความน่าจะเป็นที่จะออกจากชุมชน</target></trans-unit>
+      <trans-unit id="sb8c878135ee917b1">
+        <source>The file is not valid JSON.</source>
+        <target>ไฟล์นี้ไม่ใช่ JSON ที่ถูกต้อง</target>
+      </trans-unit>
+      <trans-unit id="s0fc1304ed90df084">
+        <source>The file holds no epidemic simulation parameters.</source>
+        <target>ไฟล์นี้ไม่มีพารามิเตอร์การจำลองโรคระบาด</target>
+      </trans-unit>
+      <trans-unit id="s4ede8b15c20a850a">
+        <source>A parameter value is invalid or out of range</source>
+        <target>ค่าพารามิเตอร์ไม่ถูกต้องหรืออยู่นอกช่วง</target>
+      </trans-unit>
+      <trans-unit id="sbd87c0d8ff98e274">
+        <source>Saved data</source>
+        <target>ข้อมูลที่บันทึกไว้</target>
+      </trans-unit>
+      <trans-unit id="s841902ec56603b94">
+        <source>Delete all snapshots</source>
+        <target>ลบภาพรวมสถานะทั้งหมด</target>
+      </trans-unit>
+      <trans-unit id="sa46de7b64438e49d">
+        <source>Delete all saved snapshots from this document?</source>
+        <target>ลบภาพรวมสถานะทั้งหมดที่บันทึกไว้ในเอกสารนี้หรือไม่</target>
+      </trans-unit>
+      <trans-unit id="sf078f3e64b258a5e">
+        <source>Remove all hotspots</source>
+        <target>นำจุดระบาดทั้งหมดออก</target>
+      </trans-unit>
+      <trans-unit id="s1048a98edab7139c">
+        <source>Remove all hotspots from the map?</source>
+        <target>นำจุดระบาดทั้งหมดออกจากแผนที่หรือไม่</target>
+      </trans-unit>
 </body>
 </file>
 </xliff>

@@ -1,6 +1,6 @@
 <!-- webwriter:metadata:start -->
-# Epidemic Sim (`@webwriter/epidemic-sim@2.2.0`)
-[License: MIT](LICENSE) · Version 2.2.0 · `npm install @webwriter/epidemic-sim`
+# Epidemic Sim (`@webwriter/epidemic-sim@2.3.0`)
+[License: MIT](LICENSE) · Version 2.3.0 · `npm install @webwriter/epidemic-sim`
 
 Model how diseases spread through populations and explore intervention effects.
 <!-- webwriter:metadata:end -->
@@ -377,9 +377,6 @@ attribute gives them. The run starts by itself and is random, so curves differ b
 - `history` (table): The curves of the current run: a day column (0, 1, 2 …) and one column per compartment of the model, headed in the widget's language, one row per day; the last row holds the final counts. It starts again when the run restarts.
 - `ended` (boolean): True once the run is over: no one is exposed or infected any more (in `sirs`, no one is immune either) or `simulation-duration` is reached.
 
-**Properties:**
-- `signals`: The published signals, as `static signals` declares them.
-
 **Events:**
 - `optionschange`: Bubbles when `model-type` changes, so that the editor shows the settings of the new model.
 
@@ -398,13 +395,15 @@ attribute gives them. The run starts by itself and is random, so curves differ b
 - `removeHotspots()`: Removes all hotspots from the map and the data block; authors find it as an action in the options panel.
 - `parameterValues()`: The current settings by property name (`modelType`, `population` …), the values that the `.json` export holds.
 
-**Editing config:** `label: Epidemic Sim` · `importFormats: .json` · `exportFormats: text/csv, .json`
+**Other methods:** `importParameters([file])`, `exportHistoryCsv()`, `exportParameters()`
+
+**Editing config:** `label: Epidemic Sim`
 
 ## Examples
 Markup from the package's snippets: the most complete example of each widget variant, and one from each snippet. `…` marks a data URL shortened to its media type. Copy the structure and attribute encoding, then replace the content.
 
 <details>
-<summary>Corona Verlauf: <code>&lt;webwriter-epidemic-sim&gt;</code></summary>
+<summary>Flatten the Curve: <code>&lt;webwriter-epidemic-sim&gt;</code></summary>
 
 ```html
 <webwriter-epidemic-sim model-type="seird" incubation-duration="120" recovery-duration="240" mortality-probability="0.01" population="800" speed="1.6" infection-radius="11" infection-probability="0.06" simulation-duration="8544" quarantine-probability="0.7" quarantine-duration="240" allow-speed-control="" allow-infection-probability-control="" allow-quarantine-enabled-control="" allow-quarantine-probability-control="" allow-quarantine-duration-control="" allow-hotspots-enabled-control="" allow-communities-enabled-control=""></webwriter-epidemic-sim>
@@ -413,10 +412,10 @@ Markup from the package's snippets: the most complete example of each widget var
 </details>
 
 ## Snippets
-Examples and templates that WebWriter inserts as they are: Corona Verlauf (`@webwriter/epidemic-sim/snippets/corona-verlauf.html`).
+Examples and templates that WebWriter inserts as they are: Flatten the Curve (`@webwriter/epidemic-sim/snippets/corona-verlauf.html`).
 
 *Attributes configure a widget in HTML; properties, methods and events are its JavaScript API. Signals are values a widget publishes; a widget with an id publishes them as `#id[signal]`, which another widget's effect attribute reads. Editing config describes how [WebWriter](https://webwriter.app) treats the widget.*
 <!-- webwriter:reference:end -->
 
 ---
-*Generated with @webwriter/build@1.16.0*
+*Generated with @webwriter/build@2.0.0*

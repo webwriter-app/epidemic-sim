@@ -1,5 +1,8 @@
+import type {MsgFn} from "@lit/localize"
+import type {OptionDeclaration, Options} from "@webwriter/lit"
+
 // What a label function needs of the widget: its catalog.
-type Host = {msg: (text: string) => string}
+type Host = {msg: MsgFn}
 
 const LABELS = {
   modelType: (widget: Host) => widget.msg("Model type"),
@@ -45,7 +48,6 @@ export const SETTINGS = {
   modelType: {
     type: "select",
     default: "sir",
-    group: "model",
     options: [
       {value: "sir", label: MODEL_TYPE_LABELS.sir},
       {value: "sirs", label: MODEL_TYPE_LABELS.sirs},
@@ -56,126 +58,199 @@ export const SETTINGS = {
     label: LABELS.modelType,
   },
   /** Only `seir` and `seird`: frames (24 = 1 day) that an exposed person stays non-infectious before turning infected. Learners' slider moves in 1.25-day steps. */
-  incubationDuration: {type: Number, default: 120, min: 30, max: 1200, step: 30, control: "range", group: "model", label: LABELS.incubationDuration},
+  incubationDuration: {type: "range", default: 120, min: 30, max: 1200, step: 30, label: LABELS.incubationDuration},
   /** Only `sirs`: frames (24 = 1 day) that a recovered person stays immune before becoming susceptible again. Learners' slider moves in 2.5-day steps. */
-  immunityDuration: {type: Number, default: 1200, min: 120, max: 4800, step: 60, control: "range", group: "model", label: LABELS.immunityDuration},
+  immunityDuration: {type: "range", default: 1200, min: 120, max: 4800, step: 60, label: LABELS.immunityDuration},
   /** Only `sird` and `seird`: chance (decimal) that an infected person dies instead of recovering when the infectious period ends. */
-  mortalityProbability: {type: Number, default: 0.02, min: 0.001, max: 0.5, step: 0.001, control: "range", group: "model", label: LABELS.mortalityProbability},
+  mortalityProbability: {type: "range", default: 0.02, min: 0.001, max: 0.5, step: 0.001, label: LABELS.mortalityProbability},
   /** Number of people (dots) on the map; 1 % of them, at least 1 and at most 3 (3 from 300 people up), start infected. Changing it restarts the run. */
-  population: {type: Number, default: 240, min: 50, max: 800, step: 10, control: "range", group: "general", label: LABELS.population},
+  population: {type: "range", default: 240, min: 50, max: 800, step: 10, label: LABELS.population},
   /** How far each person moves per frame, in map units (the map is 600 × 360). Lower values mean fewer contacts. */
-  speed: {type: Number, default: 1.6, min: 0.2, max: 4, step: 0.1, control: "range", group: "general", label: LABELS.speed},
+  speed: {type: "range", default: 1.6, min: 0.2, max: 4, step: 0.1, label: LABELS.speed},
   /** Distance in map units within which an infected person can infect a susceptible one; closer contacts are likelier. */
-  infectionRadius: {type: Number, default: 10, min: 4, max: 40, step: 1, control: "range", group: "general", label: LABELS.infectionRadius},
+  infectionRadius: {type: "range", default: 10, min: 4, max: 40, step: 1, label: LABELS.infectionRadius},
   /**
    * Chance per frame that an infected person infects a susceptible one within `infection-radius`, falling with distance
    * to 15 % of this value at the edge; not a daily rate. At most 2 new infections per person and frame.
    */
-  infectionProbability: {type: Number, default: 0.2, min: 0.01, max: 1, step: 0.01, control: "range", group: "general", label: LABELS.infectionProbability},
+  infectionProbability: {type: "range", default: 0.2, min: 0.01, max: 1, step: 0.01, label: LABELS.infectionProbability},
   /** Frames (24 = 1 day) that a person stays infectious before recovering, or in `sird` and `seird` possibly dying. Learners' slider moves in 1.25-day steps. */
-  recoveryDuration: {type: Number, default: 600, min: 60, max: 2400, step: 30, control: "range", group: "general", label: LABELS.recoveryDuration},
+  recoveryDuration: {type: "range", default: 600, min: 60, max: 2400, step: 30, label: LABELS.recoveryDuration},
   /**
    * Frames (24 = 1 day) after which the run stops at the latest; it stops earlier once the infection has died out.
    * Interventions make waves last longer than the default 60 days, so set the maximum `8544` when the task compares them.
    */
-  simulationDuration: {type: Number, default: 1440, min: 24, max: 8544, step: 24, control: "range", group: "general", label: LABELS.simulationDuration},
+  simulationDuration: {type: "range", default: 1440, min: 24, max: 8544, step: 24, label: LABELS.simulationDuration},
   /**
    * Turns quarantine on: an orange box at the top right of the map. Newly infected people (in `seir` and `seird`: newly
    * exposed) go there with `quarantine-probability` and infect nobody while inside. The others then move in 436 × 360
    * map units instead of 600 × 360, about 1.4 times as crowded, which speeds up the spread.
    */
-  quarantineEnabled: {type: Boolean, default: false, group: "quarantine", label: LABELS.quarantineEnabled},
+  quarantineEnabled: {type: "checkbox", default: false, label: LABELS.quarantineEnabled},
   /** Chance that a newly infected (or exposed) person goes to quarantine. Only with `quarantine-enabled`. */
-  quarantineProbability: {type: Number, default: 0.7, min: 0.01, max: 1, step: 0.01, control: "range", group: "quarantine", label: LABELS.quarantineProbability},
+  quarantineProbability: {type: "range", default: 0.7, min: 0.01, max: 1, step: 0.01, label: LABELS.quarantineProbability},
   /**
    * Frames (24 = 1 day) that a person stays in quarantine, counted from infection (in `seir` and `seird` from exposure).
    * Shorter than incubation plus recovery, people come back still infectious. Only with `quarantine-enabled`. Learners'
    * slider moves in 1.25-day steps, so of whole days only 5, 10, 15 … can be set.
    */
-  quarantineDuration: {type: Number, default: 450, min: 30, max: 2400, step: 30, control: "range", group: "quarantine", label: LABELS.quarantineDuration},
+  quarantineDuration: {type: "range", default: 450, min: 30, max: 2400, step: 30, label: LABELS.quarantineDuration},
   /** Turns hotspots on: places such as shops or schools where people gather. They act only once hotspots exist, placed on the map or listed in the data block. */
-  hotspotsEnabled: {type: Boolean, default: false, group: "hotspots", label: LABELS.hotspotsEnabled},
+  hotspotsEnabled: {type: "checkbox", default: false, label: LABELS.hotspotsEnabled},
   /** Chance per frame that a person starts a visit to a hotspot; nearer hotspots are likelier and full ones are skipped. */
-  hotspotVisitProbability: {type: Number, default: 0.02, min: 0.001, max: 0.2, step: 0.001, control: "range", group: "hotspots", label: LABELS.hotspotVisitProbability},
+  hotspotVisitProbability: {type: "range", default: 0.02, min: 0.001, max: 0.2, step: 0.001, label: LABELS.hotspotVisitProbability},
   /** Frames (24 = 1 day) that a person stays inside a hotspot once there. Learners' slider moves in 1.25-day steps. */
-  hotspotStayDuration: {type: Number, default: 240, min: 30, max: 1800, step: 30, control: "range", group: "hotspots", label: LABELS.hotspotStayDuration},
+  hotspotStayDuration: {type: "range", default: 240, min: 30, max: 1800, step: 30, label: LABELS.hotspotStayDuration},
   /** Most people one hotspot holds at a time. */
-  hotspotMaxAgents: {type: Number, default: 30, min: 1, max: 120, step: 1, control: "range", group: "hotspots", label: LABELS.hotspotMaxAgents},
+  hotspotMaxAgents: {type: "range", default: 30, min: 1, max: 120, step: 1, label: LABELS.hotspotMaxAgents},
   /** Side in map units of newly placed square hotspots; hotspots already on the map keep their size. */
-  hotspotSize: {type: Number, default: 56, min: 30, max: 130, step: 2, control: "range", group: "hotspots", label: LABELS.hotspotSize},
+  hotspotSize: {type: "range", default: 56, min: 30, max: 130, step: 2, label: LABELS.hotspotSize},
   /**
    * Splits the map into 3 × 3 communities: people stay in their cell, infect only people there and visit only its
    * hotspots; they move to another cell with `community-leave-probability`.
    */
-  communitiesEnabled: {type: Boolean, default: false, group: "communities", label: LABELS.communitiesEnabled},
+  communitiesEnabled: {type: "checkbox", default: false, label: LABELS.communitiesEnabled},
   /** Chance per frame that a person moves to another community. Only with `communities-enabled`. */
-  communityLeaveProbability: {type: Number, default: 0.0004, min: 0.0001, max: 0.01, step: 0.0001, control: "range", group: "communities", label: LABELS.communityLeaveProbability},
+  communityLeaveProbability: {type: "range", default: 0.0004, min: 0.0001, max: 0.01, step: 0.0001, label: LABELS.communityLeaveProbability},
   /** Learners get a menu to switch `model-type`; switching restarts the run. */
-  allowModelTypeControl: {type: Boolean, group: "controls", label: LABELS.modelType},
+  allowModelTypeControl: {type: "checkbox", label: LABELS.modelType},
   /** Learners get a slider for `incubation-duration`, shown only with model `seir` or `seird`. */
-  allowIncubationDurationControl: {type: Boolean, group: "controls", label: LABELS.incubationDuration},
+  allowIncubationDurationControl: {type: "checkbox", label: LABELS.incubationDuration},
   /** Learners get a slider for `immunity-duration`, shown only with model `sirs`. */
-  allowImmunityDurationControl: {type: Boolean, group: "controls", label: LABELS.immunityDuration},
+  allowImmunityDurationControl: {type: "checkbox", label: LABELS.immunityDuration},
   /** Learners get a slider for `mortality-probability`, shown only with model `sird` or `seird`. */
-  allowMortalityProbabilityControl: {type: Boolean, group: "controls", label: LABELS.mortalityProbability},
+  allowMortalityProbabilityControl: {type: "checkbox", label: LABELS.mortalityProbability},
   /** Learners get a slider for `population`; changing it restarts the run. */
-  allowPopulationControl: {type: Boolean, group: "controls", label: LABELS.population},
+  allowPopulationControl: {type: "checkbox", label: LABELS.population},
   /** Learners get a slider for `speed`. */
-  allowSpeedControl: {type: Boolean, group: "controls", label: LABELS.speed},
+  allowSpeedControl: {type: "checkbox", label: LABELS.speed},
   /** Learners get a slider for `infection-radius`. */
-  allowInfectionRadiusControl: {type: Boolean, group: "controls", label: LABELS.infectionRadius},
+  allowInfectionRadiusControl: {type: "checkbox", label: LABELS.infectionRadius},
   /** Learners get a slider for `infection-probability`. */
-  allowInfectionProbabilityControl: {type: Boolean, group: "controls", label: LABELS.infectionProbability},
+  allowInfectionProbabilityControl: {type: "checkbox", label: LABELS.infectionProbability},
   /** Learners get a slider for `recovery-duration`. */
-  allowRecoveryDurationControl: {type: Boolean, group: "controls", label: LABELS.recoveryDuration},
+  allowRecoveryDurationControl: {type: "checkbox", label: LABELS.recoveryDuration},
   /** Learners get a slider for `simulation-duration`. */
-  allowSimulationDurationControl: {type: Boolean, group: "controls", label: LABELS.simulationDuration},
+  allowSimulationDurationControl: {type: "checkbox", label: LABELS.simulationDuration},
   /** Learners get a switch that turns quarantine on and off; the allowed quarantine sliders appear while it is on. */
-  allowQuarantineEnabledControl: {type: Boolean, group: "controls", label: LABELS.quarantineEnabled},
+  allowQuarantineEnabledControl: {type: "checkbox", label: LABELS.quarantineEnabled},
   /** Learners get a hotspots switch and can place, move, resize and delete hotspots on the map. */
-  allowHotspotsEnabledControl: {type: Boolean, group: "controls", label: LABELS.hotspotsEnabled},
+  allowHotspotsEnabledControl: {type: "checkbox", label: LABELS.hotspotsEnabled},
   /** Learners get a switch that turns communities on and off. */
-  allowCommunitiesEnabledControl: {type: Boolean, group: "controls", label: LABELS.communitiesEnabled},
+  allowCommunitiesEnabledControl: {type: "checkbox", label: LABELS.communitiesEnabled},
   /** Learners get a slider for `quarantine-probability`, shown only while quarantine is on. */
-  allowQuarantineProbabilityControl: {type: Boolean, group: "controls", label: LABELS.quarantineProbability},
+  allowQuarantineProbabilityControl: {type: "checkbox", label: LABELS.quarantineProbability},
   /** Learners get a slider for `quarantine-duration`, shown only while quarantine is on. */
-  allowQuarantineDurationControl: {type: Boolean, group: "controls", label: LABELS.quarantineDuration},
+  allowQuarantineDurationControl: {type: "checkbox", label: LABELS.quarantineDuration},
   /** Learners get a slider for `hotspot-visit-probability`, shown only while hotspots are on. */
-  allowHotspotVisitProbabilityControl: {type: Boolean, group: "controls", label: LABELS.hotspotVisitProbability},
+  allowHotspotVisitProbabilityControl: {type: "checkbox", label: LABELS.hotspotVisitProbability},
   /** Learners get a slider for `hotspot-stay-duration`, shown only while hotspots are on. */
-  allowHotspotStayDurationControl: {type: Boolean, group: "controls", label: LABELS.hotspotStayDuration},
+  allowHotspotStayDurationControl: {type: "checkbox", label: LABELS.hotspotStayDuration},
   /** Learners get a slider for `hotspot-max-agents`, shown only while hotspots are on. */
-  allowHotspotMaxAgentsControl: {type: Boolean, group: "controls", label: LABELS.hotspotMaxAgents},
+  allowHotspotMaxAgentsControl: {type: "checkbox", label: LABELS.hotspotMaxAgents},
   /** Learners get a slider for `hotspot-size`, shown only while hotspots are on. */
-  allowHotspotSizeControl: {type: Boolean, group: "controls", label: LABELS.hotspotSize},
+  allowHotspotSizeControl: {type: "checkbox", label: LABELS.hotspotSize},
   /** Learners get a slider for `community-leave-probability`, shown only while communities are on. */
-  allowCommunityLeaveProbabilityControl: {type: Boolean, group: "controls", label: LABELS.communityLeaveProbability},
+  allowCommunityLeaveProbabilityControl: {type: "checkbox", label: LABELS.communityLeaveProbability},
 } as const
 
-export const OPTION_GROUPS = {
-  model: {label: (widget: Host) => widget.msg("Model"), collapsible: true},
-  general: {label: (widget: Host) => widget.msg("General"), collapsible: true},
-  quarantine: {label: (widget: Host) => widget.msg("Quarantine"), advanced: true},
-  hotspots: {label: (widget: Host) => widget.msg("Hotspots"), advanced: true},
-  communities: {label: (widget: Host) => widget.msg("Communities"), advanced: true},
-  controls: {label: (widget: Host) => widget.msg("Learner controls"), advanced: true},
-  data: {label: (widget: Host) => widget.msg("Saved data"), advanced: true},
-}
-
-/** Actions that remove what the learners and authors saved in the document. */
-export const DATA_ACTIONS = {
-  clearSnapshots: {
-    label: (widget: Host) => widget.msg("Delete all snapshots"),
-    group: "data",
-    intent: "danger" as const,
-    confirm: (widget: Host) => widget.msg("Delete all saved snapshots from this document?"),
-  },
-  removeHotspots: {
-    label: (widget: Host) => widget.msg("Remove all hotspots"),
-    group: "data",
-    intent: "danger" as const,
-    confirm: (widget: Host) => widget.msg("Remove all hotspots from the map?"),
-  },
+export function modelOptions(widget: Host, settings: Record<string, OptionDeclaration>): Options {
+  return {
+    model: {
+      label: widget.msg("Model"),
+      open: true,
+      controls: {
+        modelType: settings.modelType,
+        incubationDuration: settings.incubationDuration,
+        immunityDuration: settings.immunityDuration,
+        mortalityProbability: settings.mortalityProbability,
+      },
+    },
+    general: {
+      label: widget.msg("General"),
+      open: true,
+      controls: {
+        population: settings.population,
+        speed: settings.speed,
+        infectionRadius: settings.infectionRadius,
+        infectionProbability: settings.infectionProbability,
+        recoveryDuration: settings.recoveryDuration,
+        simulationDuration: settings.simulationDuration,
+      },
+    },
+    quarantine: {
+      label: widget.msg("Quarantine"),
+      open: false,
+      controls: {
+        quarantineEnabled: settings.quarantineEnabled,
+        quarantineProbability: settings.quarantineProbability,
+        quarantineDuration: settings.quarantineDuration,
+      },
+    },
+    hotspots: {
+      label: widget.msg("Hotspots"),
+      open: false,
+      controls: {
+        hotspotsEnabled: settings.hotspotsEnabled,
+        hotspotVisitProbability: settings.hotspotVisitProbability,
+        hotspotStayDuration: settings.hotspotStayDuration,
+        hotspotMaxAgents: settings.hotspotMaxAgents,
+        hotspotSize: settings.hotspotSize,
+      },
+    },
+    communities: {
+      label: widget.msg("Communities"),
+      open: false,
+      controls: {
+        communitiesEnabled: settings.communitiesEnabled,
+        communityLeaveProbability: settings.communityLeaveProbability,
+      },
+    },
+    controls: {
+      label: widget.msg("Learner controls"),
+      open: false,
+      controls: {
+        allowModelTypeControl: settings.allowModelTypeControl,
+        allowIncubationDurationControl: settings.allowIncubationDurationControl,
+        allowImmunityDurationControl: settings.allowImmunityDurationControl,
+        allowMortalityProbabilityControl: settings.allowMortalityProbabilityControl,
+        allowPopulationControl: settings.allowPopulationControl,
+        allowSpeedControl: settings.allowSpeedControl,
+        allowInfectionRadiusControl: settings.allowInfectionRadiusControl,
+        allowInfectionProbabilityControl: settings.allowInfectionProbabilityControl,
+        allowRecoveryDurationControl: settings.allowRecoveryDurationControl,
+        allowSimulationDurationControl: settings.allowSimulationDurationControl,
+        allowQuarantineEnabledControl: settings.allowQuarantineEnabledControl,
+        allowHotspotsEnabledControl: settings.allowHotspotsEnabledControl,
+        allowCommunitiesEnabledControl: settings.allowCommunitiesEnabledControl,
+        allowQuarantineProbabilityControl: settings.allowQuarantineProbabilityControl,
+        allowQuarantineDurationControl: settings.allowQuarantineDurationControl,
+        allowHotspotVisitProbabilityControl: settings.allowHotspotVisitProbabilityControl,
+        allowHotspotStayDurationControl: settings.allowHotspotStayDurationControl,
+        allowHotspotMaxAgentsControl: settings.allowHotspotMaxAgentsControl,
+        allowHotspotSizeControl: settings.allowHotspotSizeControl,
+        allowCommunityLeaveProbabilityControl: settings.allowCommunityLeaveProbabilityControl,
+      },
+    },
+    data: {
+      label: widget.msg("Saved data"),
+      open: false,
+      controls: {
+        clearSnapshots: {
+          type: "button",
+          label: widget.msg("Delete all snapshots"),
+          intent: "danger" as const,
+          confirm: widget.msg("Delete all saved snapshots from this document?"),
+        },
+        removeHotspots: {
+          type: "button",
+          label: widget.msg("Remove all hotspots"),
+          intent: "danger" as const,
+          confirm: widget.msg("Remove all hotspots from the map?"),
+        },
+      },
+    },
+  }
 }
 
 /** Hides the settings that the model does not use, together with their learner controls. */

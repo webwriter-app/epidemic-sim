@@ -1,7 +1,6 @@
+import type {MsgFn} from "@lit/localize"
 import {CONFIG_SCHEMA, type ConfigSchemaKey} from "./widget-schema"
 import {isEpidemicModelType} from "../simulation/epidemic-models"
-
-type Translate = (text: string) => string
 
 /** The parameters of a simulation by property name, as stored in a parameter file. */
 export type Parameters = Partial<Record<ConfigSchemaKey, string | number | boolean>>
@@ -21,7 +20,7 @@ function isValid(key: ConfigSchemaKey, value: unknown): boolean {
 }
 
 /** Reads a parameter file completely before anything is applied; unknown keys are ignored. */
-export function parseParametersJson(text: string, msg: Translate): Parameters {
+export function parseParametersJson(text: string, msg: MsgFn): Parameters {
   let data: unknown
   try {
     data = JSON.parse(text)
