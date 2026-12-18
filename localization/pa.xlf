@@ -260,6 +260,38 @@
 <trans-unit id="s542603d2f3836073">
   <source>Probability of leaving the community</source>
 <target>ਭਾਈਚਾਰਾ ਛੱਡਣ ਦੀ ਸੰਭਾਵਨਾ</target></trans-unit>
+      <trans-unit id="sb8c878135ee917b1">
+        <source>The file is not valid JSON.</source>
+        <target>ਫ਼ਾਈਲ ਵੈਧ JSON ਫਾਰਮੈਟ ਵਿੱਚ ਨਹੀਂ ਹੈ।</target>
+      </trans-unit>
+      <trans-unit id="s0fc1304ed90df084">
+        <source>The file holds no epidemic simulation parameters.</source>
+        <target>ਫ਼ਾਈਲ ਵਿੱਚ ਮਹਾਂਮਾਰੀ ਦੇ ਸਿਮੂਲੇਸ਼ਨ ਦੇ ਪੈਰਾਮੀਟਰ ਨਹੀਂ ਹਨ।</target>
+      </trans-unit>
+      <trans-unit id="s4ede8b15c20a850a">
+        <source>A parameter value is invalid or out of range</source>
+        <target>ਪੈਰਾਮੀਟਰ ਦਾ ਮੁੱਲ ਅਵੈਧ ਹੈ ਜਾਂ ਸੀਮਾ ਤੋਂ ਬਾਹਰ ਹੈ</target>
+      </trans-unit>
+      <trans-unit id="sbd87c0d8ff98e274">
+        <source>Saved data</source>
+        <target>ਸੰਭਾਲਿਆ ਡਾਟਾ</target>
+      </trans-unit>
+      <trans-unit id="s841902ec56603b94">
+        <source>Delete all snapshots</source>
+        <target>ਸਾਰੇ ਸਨੈਪਸ਼ਾਟ ਮਿਟਾਓ</target>
+      </trans-unit>
+      <trans-unit id="sa46de7b64438e49d">
+        <source>Delete all saved snapshots from this document?</source>
+        <target>ਇਸ ਦਸਤਾਵੇਜ਼ ਵਿੱਚ ਸੰਭਾਲੇ ਸਾਰੇ ਸਨੈਪਸ਼ਾਟ ਮਿਟਾਉਣੇ ਹਨ?</target>
+      </trans-unit>
+      <trans-unit id="sf078f3e64b258a5e">
+        <source>Remove all hotspots</source>
+        <target>ਸਾਰੇ ਲਾਗ ਕੇਂਦਰ ਹਟਾਓ</target>
+      </trans-unit>
+      <trans-unit id="s1048a98edab7139c">
+        <source>Remove all hotspots from the map?</source>
+        <target>ਨਕਸ਼ੇ ਤੋਂ ਸਾਰੇ ਲਾਗ ਕੇਂਦਰ ਹਟਾਉਣੇ ਹਨ?</target>
+      </trans-unit>
 </body>
 </file>
 </xliff>

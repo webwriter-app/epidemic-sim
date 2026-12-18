@@ -70,15 +70,27 @@ describe("<webwriter-epidemic-sim> input and presentation", function () {
     assert.isOk(root(widget).querySelector('[part="chart"]') && root(widget).querySelector('[part="map"]'), "named parts")
   })
 
-  it("prints pictures of the canvases and removes them afterwards", async function () {
+  it("prints both canvases even if Chart.js sizes its canvas after beforeprint", async function () {
     const widget = await mount("")
-    window.dispatchEvent(new Event("beforeprint"))
-    await until(() => root(widget).querySelectorAll("img.print-image").length >= 1, "print images")
+    const win = widget.ownerDocument.defaultView!
     const chart = root(widget).querySelector("#chart-canvas") as HTMLCanvasElement
-    const sources = [...root(widget).querySelectorAll("img.print-image")].map(image => (image as HTMLImageElement).src.slice(0, 30)).join() + ` chart ${chart.width}x${chart.height}`
-    assert.match(sources, /data:image\/png/, sources)
-    window.dispatchEvent(new Event("afterprint"))
-    await until(() => root(widget).querySelectorAll("img.print-image").length === 0, "images removed")
+    const pictures = () => [...root(widget).querySelectorAll<HTMLImageElement>("img.print-image")]
+    await until(() => chart.width && chart.height, "chart laid out")
+    const width = chart.width
+    chart.width = 0
+    win.dispatchEvent(new Event("beforeprint"))
+    chart.width = width
+    await until(() => pictures().length === 2, "both print images")
+    for (const image of pictures()) assert.match(image.src, /^data:image\/png/)
+    win.dispatchEvent(new Event("afterprint"))
+    await until(() => pictures().length === 0, "images removed")
+
+    chart.width = 0
+    win.dispatchEvent(new Event("beforeprint"))
+    win.dispatchEvent(new Event("afterprint"))
+    chart.width = width
+    await frame()
+    assert.isEmpty(pictures(), "a late chart resize cannot revive a finished print job")
   })
 
   it("keeps the widget between 300 and 2100 px", async function () {

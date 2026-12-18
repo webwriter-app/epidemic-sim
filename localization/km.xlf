@@ -260,6 +260,38 @@
 <trans-unit id="s542603d2f3836073">
   <source>Probability of leaving the community</source>
 <target>ប្រូបាប៊ីលីតេចាកចេញពីសហគមន៍</target></trans-unit>
+      <trans-unit id="sb8c878135ee917b1">
+        <source>The file is not valid JSON.</source>
+        <target>ឯកសារមិនមែនជាទម្រង់ JSON ត្រឹមត្រូវទេ។</target>
+      </trans-unit>
+      <trans-unit id="s0fc1304ed90df084">
+        <source>The file holds no epidemic simulation parameters.</source>
+        <target>ឯកសារមិនមានប៉ារ៉ាម៉ែត្រសម្រាប់ការក្លែងធ្វើការរីករាលដាលនៃជំងឺទេ។</target>
+      </trans-unit>
+      <trans-unit id="s4ede8b15c20a850a">
+        <source>A parameter value is invalid or out of range</source>
+        <target>តម្លៃប៉ារ៉ាម៉ែត្រមិនត្រឹមត្រូវ ឬនៅក្រៅដែនកំណត់</target>
+      </trans-unit>
+      <trans-unit id="sbd87c0d8ff98e274">
+        <source>Saved data</source>
+        <target>ទិន្នន័យដែលបានរក្សាទុក</target>
+      </trans-unit>
+      <trans-unit id="s841902ec56603b94">
+        <source>Delete all snapshots</source>
+        <target>លុបរូបភាពស្ថានភាពទាំងអស់</target>
+      </trans-unit>
+      <trans-unit id="sa46de7b64438e49d">
+        <source>Delete all saved snapshots from this document?</source>
+        <target>លុបរូបភាពស្ថានភាពទាំងអស់ដែលបានរក្សាទុកក្នុងឯកសារនេះឬ?</target>
+      </trans-unit>
+      <trans-unit id="sf078f3e64b258a5e">
+        <source>Remove all hotspots</source>
+        <target>ដកចំណុចផ្ទុះជំងឺទាំងអស់ចេញ</target>
+      </trans-unit>
+      <trans-unit id="s1048a98edab7139c">
+        <source>Remove all hotspots from the map?</source>
+        <target>ដកចំណុចផ្ទុះជំងឺទាំងអស់ចេញពីផែនទីឬ?</target>
+      </trans-unit>
 </body>
 </file>
 </xliff>

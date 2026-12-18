@@ -260,6 +260,38 @@
 <trans-unit id="s542603d2f3836073">
   <source>Probability of leaving the community</source>
 <target>സമൂഹം വിടാനുള്ള സാധ്യത</target></trans-unit>
+      <trans-unit id="sb8c878135ee917b1">
+        <source>The file is not valid JSON.</source>
+        <target>ഫയൽ സാധുവായ JSON രൂപത്തിലല്ല.</target>
+      </trans-unit>
+      <trans-unit id="s0fc1304ed90df084">
+        <source>The file holds no epidemic simulation parameters.</source>
+        <target>ഫയലിൽ പകർച്ചവ്യാധി വ്യാപനത്തിന്റെ സിമുലേഷനുള്ള പാരാമീറ്ററുകളില്ല.</target>
+      </trans-unit>
+      <trans-unit id="s4ede8b15c20a850a">
+        <source>A parameter value is invalid or out of range</source>
+        <target>ഒരു പാരാമീറ്ററിന്റെ മൂല്യം അസാധുവാണ് അല്ലെങ്കിൽ പരിധിക്ക് പുറത്താണ്</target>
+      </trans-unit>
+      <trans-unit id="sbd87c0d8ff98e274">
+        <source>Saved data</source>
+        <target>സംരക്ഷിച്ച ഡാറ്റ</target>
+      </trans-unit>
+      <trans-unit id="s841902ec56603b94">
+        <source>Delete all snapshots</source>
+        <target>എല്ലാ സ്നാപ്ഷോട്ടുകളും ഇല്ലാതാക്കുക</target>
+      </trans-unit>
+      <trans-unit id="sa46de7b64438e49d">
+        <source>Delete all saved snapshots from this document?</source>
+        <target>ഈ പ്രമാണത്തിൽ സംരക്ഷിച്ച എല്ലാ സ്നാപ്ഷോട്ടുകളും ഇല്ലാതാക്കണോ?</target>
+      </trans-unit>
+      <trans-unit id="sf078f3e64b258a5e">
+        <source>Remove all hotspots</source>
+        <target>എല്ലാ രോഗവ്യാപന കേന്ദ്രങ്ങളും നീക്കുക</target>
+      </trans-unit>
+      <trans-unit id="s1048a98edab7139c">
+        <source>Remove all hotspots from the map?</source>
+        <target>മാപ്പിൽ നിന്ന് എല്ലാ രോഗവ്യാപന കേന്ദ്രങ്ങളും നീക്കണോ?</target>
+      </trans-unit>
 </body>
 </file>
 </xliff>

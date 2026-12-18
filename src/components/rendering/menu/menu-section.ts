@@ -22,7 +22,7 @@ export function renderMenuSection(
                   class="side-menu__title-switch"
                   ?checked=${headerSwitch.checked}
                   @sl-change=${headerSwitch.onChange}
-                ></sl-switch>
+                >${title}</sl-switch>
               `
             : null
         }

@@ -260,6 +260,38 @@
 <trans-unit id="s542603d2f3836073">
   <source>Probability of leaving the community</source>
 <target>İcmadan ayrılma ehtimalı</target></trans-unit>
+      <trans-unit id="sb8c878135ee917b1">
+        <source>The file is not valid JSON.</source>
+        <target>Fayl düzgün JSON formatında deyil.</target>
+      </trans-unit>
+      <trans-unit id="s0fc1304ed90df084">
+        <source>The file holds no epidemic simulation parameters.</source>
+        <target>Faylda epidemiya simulyasiyasının parametrləri yoxdur.</target>
+      </trans-unit>
+      <trans-unit id="s4ede8b15c20a850a">
+        <source>A parameter value is invalid or out of range</source>
+        <target>Parametrin dəyəri yanlışdır və ya həddən kənardır</target>
+      </trans-unit>
+      <trans-unit id="sbd87c0d8ff98e274">
+        <source>Saved data</source>
+        <target>Saxlanmış məlumatlar</target>
+      </trans-unit>
+      <trans-unit id="s841902ec56603b94">
+        <source>Delete all snapshots</source>
+        <target>Bütün anlıq görüntüləri sil</target>
+      </trans-unit>
+      <trans-unit id="sa46de7b64438e49d">
+        <source>Delete all saved snapshots from this document?</source>
+        <target>Bu sənəddə saxlanmış bütün anlıq görüntülər silinsin?</target>
+      </trans-unit>
+      <trans-unit id="sf078f3e64b258a5e">
+        <source>Remove all hotspots</source>
+        <target>Bütün epidemiya ocaqlarını sil</target>
+      </trans-unit>
+      <trans-unit id="s1048a98edab7139c">
+        <source>Remove all hotspots from the map?</source>
+        <target>Xəritədəki bütün epidemiya ocaqları silinsin?</target>
+      </trans-unit>
 </body>
 </file>
 </xliff>

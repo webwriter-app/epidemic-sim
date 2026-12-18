@@ -60,8 +60,11 @@ describe("<webwriter-epidemic-sim> hotspots", function () {
       assert.isFalse(tokenOf(widget).hasAttribute("draggable"), "no HTML5 dragging any more")
       const target = (box: DOMRect) => ({x: box.left + box.width * 0.5, y: box.top + box.height * 0.5})
       const seen: string[] = []
-      widget.addEventListener("ww-transactionstart", () => seen.push("start"), true)
-      widget.addEventListener("ww-transactionend", () => seen.push("end"), true)
+      widget.addEventListener("ww-transaction", (event: Event) => {
+        seen.push("start")
+        const {signal} = (event as CustomEvent<{signal: AbortSignal}>).detail
+        signal.addEventListener("abort", () => seen.push("end"), {once: true})
+      }, true)
       const state = await dragToken(widget, target)
       assert.isTrue(state.lifted && state.over, `the token is lifted and the map is marked (${JSON.stringify(state)})`)
       assert.lengthOf(hotspots(widget), 1, "one hotspot")

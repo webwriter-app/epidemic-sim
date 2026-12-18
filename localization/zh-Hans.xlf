@@ -338,6 +338,38 @@
 <trans-unit id="s542603d2f3836073">
   <source>Probability of leaving the community</source>
 <target>离开社区的概率</target></trans-unit>
+      <trans-unit id="sb8c878135ee917b1">
+        <source>The file is not valid JSON.</source>
+        <target>文件内容不是有效的 JSON。</target>
+      </trans-unit>
+      <trans-unit id="s0fc1304ed90df084">
+        <source>The file holds no epidemic simulation parameters.</source>
+        <target>文件中没有流行病模拟参数。</target>
+      </trans-unit>
+      <trans-unit id="s4ede8b15c20a850a">
+        <source>A parameter value is invalid or out of range</source>
+        <target>参数值无效或超出范围</target>
+      </trans-unit>
+      <trans-unit id="sbd87c0d8ff98e274">
+        <source>Saved data</source>
+        <target>已保存的数据</target>
+      </trans-unit>
+      <trans-unit id="s841902ec56603b94">
+        <source>Delete all snapshots</source>
+        <target>删除所有快照</target>
+      </trans-unit>
+      <trans-unit id="sa46de7b64438e49d">
+        <source>Delete all saved snapshots from this document?</source>
+        <target>要从此文档中删除所有已保存的快照吗？</target>
+      </trans-unit>
+      <trans-unit id="sf078f3e64b258a5e">
+        <source>Remove all hotspots</source>
+        <target>移除所有疫情热点</target>
+      </trans-unit>
+      <trans-unit id="s1048a98edab7139c">
+        <source>Remove all hotspots from the map?</source>
+        <target>要移除地图上的所有疫情热点吗？</target>
+      </trans-unit>
 </body>
   </file>
 </xliff>

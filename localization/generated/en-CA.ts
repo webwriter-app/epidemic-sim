@@ -9,7 +9,15 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
-      'sdc673e73b5c13aea': `Delete`,
+      's0fc1304ed90df084': `The file holds no epidemic simulation parameters.`,
+'s1048a98edab7139c': `Remove all hotspots from the map?`,
+'s4ede8b15c20a850a': `A parameter value is invalid or out of range`,
+'s841902ec56603b94': `Delete all snapshots`,
+'sa46de7b64438e49d': `Delete all saved snapshots from this document?`,
+'sb8c878135ee917b1': `The file is not valid JSON.`,
+'sbd87c0d8ff98e274': `Saved data`,
+'sf078f3e64b258a5e': `Remove all hotspots`,
+'sdc673e73b5c13aea': `Delete`,
 's9f744a5dec575b76': `Simulation map. Enter selects the next hotspot, arrow keys move it, Delete removes it.`,
 's061cc20e3432dead': `Pause`,
 'sae1c7f13b7c0c47f': `Start`,
@@ -82,4 +90,15 @@
 's45615e2718064d48': `Insights`,
 's5334c0927cf25b86': `Exit fullscreen`,
 's4b10acae683d2978': `Fullscreen`,
+'sdc6ec6514ca70ce6': `Enable quarantine`,
+'s18b7e5266a1b9512': `Enable hotspots`,
+'sdb807487fc2632a0': `Maximum agents in a hotspot`,
+'s7bb14d2609cd9c77': `Enable communities`,
+'s542603d2f3836073': `Probability of leaving the community`,
+'s97e4c519fa4905f9': `SIR`,
+'s62c095244a149fde': `SIRS`,
+'s4215a8243823eda2': `SEIR`,
+'s62c0a8244a14c027': `SIRD`,
+'s6eba9b8b650d3dd2': `SEIRD`,
+'s773eacc0b477d43c': `Learner controls`,
     };

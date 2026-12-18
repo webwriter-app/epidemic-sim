@@ -12,6 +12,14 @@ export const layoutStyles = css`
     color: var(--ww-text-color, #1a1a1a);
   }
   *, *::before, *::after { box-sizing: inherit; }
+  .chart-values {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
   .widget-shell {
     min-height: 520px;
   }
@@ -126,70 +134,6 @@ export const layoutStyles = css`
   .fullscreen-insights .insights { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
   .fullscreen-insights .insights__row { display: contents; }
 
-  :host(.ww-beforeprint),
-  :host(.ww-printable) {
-    min-height: 0;
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }
-  :host(.ww-beforeprint) .author-only,
-  :host(.ww-beforeprint) .chart-context-menu,
-  :host(.ww-beforeprint) .hotspot-toolbox--map,
-  :host(.ww-beforeprint) .hotspot-selection,
-  :host(.ww-beforeprint) .simulation-actions,
-  :host(.ww-beforeprint) .widget-top-actions,
-  :host(.ww-beforeprint) .snapshots-overlay,
-  :host(.ww-printable) .author-only,
-  :host(.ww-printable) .chart-context-menu,
-  :host(.ww-printable) .hotspot-toolbox--map,
-  :host(.ww-printable) .hotspot-selection,
-  :host(.ww-printable) .simulation-actions,
-  :host(.ww-printable) .widget-top-actions,
-  :host(.ww-printable) .snapshots-overlay {
-    display: none !important;
-  }
-  :host(.ww-beforeprint) .widget-shell,
-  :host(.ww-printable) .widget-shell {
-    min-height: 0;
-    height: auto;
-    overflow: visible;
-  }
-  :host(.ww-beforeprint) .print-hint,
-  :host(.ww-printable) .print-hint {
-    display: block;
-    margin: 0 0 6px;
-    color: #334155;
-    font-size: 0.8rem;
-  }
-  :host(.ww-beforeprint) .layout,
-  :host(.ww-printable) .layout {
-    gap: 8px;
-    grid-template-rows: auto auto;
-    height: auto;
-  }
-  :host(.ww-beforeprint) .panel,
-  :host(.ww-printable) .panel {
-    min-height: 0;
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }
-  :host(.ww-beforeprint) .panel::part(body),
-  :host(.ww-printable) .panel::part(body) {
-    padding: 8px;
-  }
-  :host(.ww-beforeprint) .panel--chart canvas,
-  :host(.ww-printable) .panel--chart canvas {
-    max-height: 140px;
-    border: 1px solid #94a3b8;
-  }
-  :host(.ww-beforeprint) .panel--simulation canvas,
-  :host(.ww-printable) .panel--simulation canvas {
-    width: auto;
-    max-width: 100%;
-    height: 240px;
-    border: 1px solid #94a3b8;
-  }
-
   @media print {
     :host {
       min-height: 0;
@@ -213,6 +157,7 @@ export const layoutStyles = css`
     .print-hint {
       display: block;
       margin: 0 0 6px;
+      color: #334155;
       font-size: 0.8rem;
     }
     .layout {
@@ -225,6 +170,8 @@ export const layoutStyles = css`
       break-inside: avoid;
       page-break-inside: avoid;
     }
+    .panel::part(body) { padding: 8px; }
+    .panel canvas, .panel .print-image { border: 1px solid #94a3b8; }
     .panel--chart canvas {
       max-height: 140px;
     }
@@ -235,7 +182,7 @@ export const layoutStyles = css`
     }
   }
 
-  @media (max-width: 600px) {
+  @media screen and (max-width: 600px) {
     :host, .widget-shell { min-height: 440px; }
     .panel { min-height: 240px; }
   }

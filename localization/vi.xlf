@@ -260,6 +260,38 @@
   <source>Simulation map. Enter selects the next hotspot, arrow keys move it, Delete removes it.</source>
   <target>Bản đồ mô phỏng. Enter chọn ổ dịch tiếp theo, các phím mũi tên di chuyển ổ dịch và Delete xóa ổ dịch.</target>
 </trans-unit>
+      <trans-unit id="sb8c878135ee917b1">
+        <source>The file is not valid JSON.</source>
+        <target>Tệp không phải là JSON hợp lệ.</target>
+      </trans-unit>
+      <trans-unit id="s0fc1304ed90df084">
+        <source>The file holds no epidemic simulation parameters.</source>
+        <target>Tệp không chứa tham số mô phỏng dịch bệnh.</target>
+      </trans-unit>
+      <trans-unit id="s4ede8b15c20a850a">
+        <source>A parameter value is invalid or out of range</source>
+        <target>Giá trị tham số không hợp lệ hoặc ngoài phạm vi</target>
+      </trans-unit>
+      <trans-unit id="sbd87c0d8ff98e274">
+        <source>Saved data</source>
+        <target>Dữ liệu đã lưu</target>
+      </trans-unit>
+      <trans-unit id="s841902ec56603b94">
+        <source>Delete all snapshots</source>
+        <target>Xóa tất cả bản chụp trạng thái</target>
+      </trans-unit>
+      <trans-unit id="sa46de7b64438e49d">
+        <source>Delete all saved snapshots from this document?</source>
+        <target>Xóa tất cả bản chụp trạng thái đã lưu trong tài liệu này?</target>
+      </trans-unit>
+      <trans-unit id="sf078f3e64b258a5e">
+        <source>Remove all hotspots</source>
+        <target>Xóa tất cả ổ dịch</target>
+      </trans-unit>
+      <trans-unit id="s1048a98edab7139c">
+        <source>Remove all hotspots from the map?</source>
+        <target>Xóa tất cả ổ dịch khỏi bản đồ?</target>
+      </trans-unit>
 </body>
 </file>
 </xliff>

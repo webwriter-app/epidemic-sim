@@ -1,3 +1,4 @@
+import { checkFileSize } from "@webwriter/widget/messages/shared";
 import type { MsgFn } from "@lit/localize";
 import { sourceLocale, targetLocales } from "../../localization/generated/locale-codes.js";
 import {LitElementWw} from "@webwriter/lit"
@@ -27,7 +28,7 @@ import {renderWidgetLayout} from "../components/widget-layout"
 import {buildSimulationConfig} from "../model/config/build-simulation-config"
 import {buildStudentMenuInput} from "../model/config/build-student-menu-input"
 import {buildMenuAllowFlags, type WidgetConfigValues} from "../model/config/menu-allow-flags"
-import {DATA_ACTIONS, MODEL_TYPE_LABELS, OPTION_GROUPS, SETTINGS, withModelVisibility} from "../model/config/widget-settings"
+import {MODEL_TYPE_LABELS, modelOptions, SETTINGS, withModelVisibility} from "../model/config/widget-settings"
 import {CanvasHostController} from "../components/canvas-host-controller"
 import {HotspotEditingController} from "../components/hotspot-editing-controller"
 import {HotspotPointerController} from "../components/hotspot-pointer-controller"
@@ -90,30 +91,22 @@ export class WebwriterEpidemicSim extends Settings(LitElementWw, SETTINGS) {
     "sl-option": SlOption,
   }
 
-  /** Signals that other widgets connect to as `#id[name]`. They describe the current run and are not stored in the document. */
-  static signals = {
-    /** Number of people infected right now; in `seir` and `seird` the exposed are not counted. */
-    infected: {shape: "number", label: "Infected"},
-    /**
-     * The curves of the current run: a day column (0, 1, 2 …) and one column per compartment of the model, headed in
-     * the widget's language, one row per day; the last row holds the final counts. It starts again when the run restarts.
-     */
-    history: {shape: "table", label: "History"},
-    /**
-     * True once the run is over: no one is exposed or infected any more (in `sirs`, no one is immune either) or
-     * `simulation-duration` is reached.
-     */
-    ended: {shape: "boolean", label: "Ended"},
+  static conversions = { table: { to: exportHistoryTable } };
+  async importParameters([file]: File[]) {
+    await checkFileSize(this, file);
+    return importParameters.call(this, file)
   }
-
-  static optionGroups = OPTION_GROUPS
-  static actions = DATA_ACTIONS
-  static convertFrom = {".json": importParameters}
-  static convertTo = {"text/csv": exportHistoryCsv, ".json": exportParameters, table: exportHistoryTable}
+  exportHistoryCsv() { return exportHistoryCsv.call(this) }
+  exportParameters() { return exportParameters.call(this) }
 
   // Which settings apply depends on the model; the labels come from the settings.
   override get options() {
-    return withModelVisibility(super.options, this.modelType)
+    return {
+      importParameters: { type: "file" as const, accept: ".json", label: { _: "Import JSON", de: "JSON importieren" } },
+      exportHistoryCsv: { type: "button" as const, label: { _: "Export CSV", de: "CSV exportieren" } },
+      exportParameters: { type: "button" as const, label: { _: "Export JSON", de: "JSON exportieren" } },
+      ...modelOptions(this, withModelVisibility(this.settingsCore.editorOptions(), this.modelType)),
+    }
   }
 
   localize = localizer(this, {
@@ -124,8 +117,21 @@ export class WebwriterEpidemicSim extends Settings(LitElementWw, SETTINGS) {
   })
   public readonly msg = this.localize.msg;
   #published = new PublishedSignals()
-  /** The published signals, as `static signals` declares them. */
-  readonly signals = this.#published.signals
+  /** Signals that other widgets connect to as `#id[name]`. They describe the current run and are not stored in the document. */
+  readonly signals = {
+    /** Number of people infected right now; in `seir` and `seird` the exposed are not counted. */
+    infected: {signal: this.#published.signals.infected, shape: "number", label: "Infected"},
+    /**
+     * The curves of the current run: a day column (0, 1, 2 …) and one column per compartment of the model, headed in
+     * the widget's language, one row per day; the last row holds the final counts. It starts again when the run restarts.
+     */
+    history: {signal: this.#published.signals.history, shape: "table", label: "History"},
+    /**
+     * True once the run is over: no one is exposed or infected any more (in `sirs`, no one is immune either) or
+     * `simulation-duration` is reached.
+     */
+    ended: {signal: this.#published.signals.ended, shape: "boolean", label: "Ended"},
+  }
   #permissions = new Permissions(this)
   #drag = new Drag(this)
 
@@ -206,9 +212,6 @@ export class WebwriterEpidemicSim extends Settings(LitElementWw, SETTINGS) {
   #playback = new Playback(this, {
     interval: 1 / 60,
     step: () => {
-      if (this.classList.contains("ww-beforeprint")) {
-        this.stopLoop()
-      }
       if (!this.isRunning) {
         return
       }
@@ -227,6 +230,7 @@ export class WebwriterEpidemicSim extends Settings(LitElementWw, SETTINGS) {
 
   private readonly accent = new ThemeAccent(this, "--ww-theme-accent-1", "#7c3aed")
   private readonly printImages = new PrintImages(this, {
+    playback: this.#playback,
     getCanvases: () => ({chart: this.chartCanvas, map: this.simulationCanvas}),
     drawMap: () => this.drawSimulation(),
     drawChart: () => this.drawChart(),
@@ -237,7 +241,7 @@ export class WebwriterEpidemicSim extends Settings(LitElementWw, SETTINGS) {
   private stateObserver = new MutationObserver(() => this.stateSync.sync())
   private shownLocale: string = sourceLocale
   private listeners: AbortController | null = null
-  private classObserver: MutationObserver | null = null
+  private fullscreenObserver: MutationObserver | null = null
   private canvasResizeObserver: ResizeObserver | null = null
 
   @state() accessor insightsOpen = false
@@ -251,11 +255,11 @@ export class WebwriterEpidemicSim extends Settings(LitElementWw, SETTINGS) {
     this.stateObserver.observe(this, {childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["slot", "type", "src"]})
     if (this.hasUpdated) this.stateSync.sync()
     this.listeners = new AbortController()
-    window.addEventListener("keydown", this.onWindowKeyDown, {signal: this.listeners.signal})
-    this.printImages.listen(this.listeners.signal)
+    this.ownerDocument.defaultView?.addEventListener("keydown", this.onWindowKeyDown, {signal: this.listeners.signal})
+    if (this.hasUpdated) this.printImages.listen(this.listeners.signal)
     this.ownerDocument.addEventListener("fullscreenchange", this.syncFullscreenState, {signal: this.listeners.signal})
-    this.classObserver = new MutationObserver(this.syncFullscreenState)
-    this.classObserver.observe(this, {attributes: true, attributeFilter: ["class"]})
+    this.fullscreenObserver = new MutationObserver(this.syncFullscreenState)
+    this.fullscreenObserver.observe(this, {attributes: true, attributeFilter: ["class"]})
     this.observeCanvasSize()
   }
 
@@ -294,8 +298,8 @@ export class WebwriterEpidemicSim extends Settings(LitElementWw, SETTINGS) {
 
   disconnectedCallback(): void {
     this.stateObserver.disconnect()
-    this.classObserver?.disconnect()
-    this.classObserver = null
+    this.fullscreenObserver?.disconnect()
+    this.fullscreenObserver = null
     this.canvasResizeObserver?.disconnect()
     this.canvasResizeObserver = null
     this.stateSync.flushPending()
@@ -315,6 +319,7 @@ export class WebwriterEpidemicSim extends Settings(LitElementWw, SETTINGS) {
     this.stateSync.load({restartSimulation: false})
     this.resetSimulation()
     this.startLoop()
+    if (this.listeners) this.printImages.listen(this.listeners.signal)
   }
 
   private get config(): SimulationConfig {
@@ -434,7 +439,6 @@ export class WebwriterEpidemicSim extends Settings(LitElementWw, SETTINGS) {
   }
 
   private syncFullscreenState = (): void => {
-    this.printImages.syncWithHostClass(this.classList.contains("ww-beforeprint"))
     const next = this.ownerDocument.fullscreenElement === this || this.classList.contains("ww-fullscreen")
     if (next !== this.isFullscreen) {
       this.isFullscreen = next

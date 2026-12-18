@@ -57,6 +57,7 @@ function renderSnapshotCard(snapshot: SimulationSnapshot, ctx: SnapshotRenderCon
       </div>
       <div class="snapshots-overlay__snapshot-chart">
         <canvas data-snapshot-id=${snapshot.id} role="img" aria-label=${msg("SIR chart snapshot")}></canvas>
+        <div class="chart-values"></div>
       </div>
       <sl-details class="snapshots-overlay__snapshot-details" summary=${msg("Details")}>
         <div class="snapshots-overlay__snapshot-grid">

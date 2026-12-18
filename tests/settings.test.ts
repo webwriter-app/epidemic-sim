@@ -1,4 +1,5 @@
 /// <reference types="mocha" />
+import { widgetControls } from "@webwriter/widget/widget-options";
 import "mocha/mocha.js"
 import "mocha/mocha.css"
 import {getMochaConfig} from "@webwriter/build/test"
@@ -29,9 +30,9 @@ describe("<webwriter-epidemic-sim> settings and language", function () {
       const setting = settings[key]
       assert.strictEqual(setting.default, schema.defaultValue, key)
       if (schema.kind === "range") {
-        assert.deepEqual([setting.type, setting.min, setting.max, setting.step, setting.control], [Number, schema.min, schema.max, schema.step, "range"], key)
+        assert.deepEqual([setting.type, setting.min, setting.max, setting.step], ["range", schema.min, schema.max, schema.step], key)
       }
-      if (schema.kind === "toggle") assert.strictEqual(setting.type, Boolean, key)
+      if (schema.kind === "toggle") assert.strictEqual(setting.type, "checkbox", key)
     }
     assert.deepEqual(SETTINGS.modelType.options.map((option) => option.value), [...EPIDEMIC_MODEL_TYPES])
     const controls = Object.keys(settings).filter((key) => key.startsWith("allow"))
@@ -39,7 +40,7 @@ describe("<webwriter-epidemic-sim> settings and language", function () {
     for (const key of controls) {
       const setting = key.slice("allow".length, -"Control".length)
       const controlled = settings[setting[0].toLowerCase() + setting.slice(1)]
-      assert.deepEqual([settings[key].type, "default" in settings[key], settings[key].group, settings[key].label], [Boolean, false, "controls", controlled.label], key)
+      assert.deepEqual([settings[key].type, "default" in settings[key], settings[key].label], ["checkbox", false, controlled.label], key)
     }
   })
 
@@ -65,16 +66,16 @@ describe("<webwriter-epidemic-sim> settings and language", function () {
     const widget = await mount(`model-type="sir"`)
     const events: string[] = []
     widget.addEventListener("optionschange", () => events.push("optionschange"))
-    let options = widget.options as any
+    let options = widgetControls(widget).fields as any
     assert.lengthOf(Object.keys(options), 40)
-    assert.deepEqual([options.population.group, options.population.min, options.population.max, options.population.step, options.population.control], ["general", 50, 800, 10, "range"])
+    assert.deepEqual([options.population.group, options.population.min, options.population.max, options.population.step, options.population.type], ["general", 50, 800, 10, "range"])
     assert.deepEqual([options.population.attribute, options.allowPopulationControl.attribute, options.allowPopulationControl.group], ["population", "allow-population-control", "controls"])
     assert.strictEqual(options.population.label, "Population")
     assert.isTrue(options.incubationDuration.hidden === true && options.allowIncubationDurationControl.hidden === true, "SEIR-only options are hidden for SIR")
     assert.deepEqual(options.modelType.options.map((entry: any) => entry.value), ["sir", "sirs", "seir", "sird", "seird"])
     widget.modelType = "seir"
     await widget.updateComplete
-    options = widget.options
+    options = widgetControls(widget).fields
     assert.isTrue(options.incubationDuration.hidden === false && options.immunityDuration.hidden === true, "SEIR shows the incubation duration")
     assert.isAtLeast(events.length, 1, "the editor is told that the options changed")
   })
@@ -87,7 +88,9 @@ describe("<webwriter-epidemic-sim> settings and language", function () {
     assert.strictEqual(widget.localize.getLocale(), "de")
     await widget.updateComplete
     assert.strictEqual(resetButton(widget).getAttribute("aria-label"), widget.msg("Reset simulation"), "the template is rendered in German")
-    assert.notStrictEqual((widget.options as any).population.label, "Population", "drawer labels are German")
+    assert.notStrictEqual((widget.options as any).general.controls.population.label, "Population", "drawer labels are German")
+    assert.strictEqual((widget.options as any).data.label, "Gespeicherte Daten")
+    assert.strictEqual((widget.options as any).data.controls.clearSnapshots.label, "Alle Momentaufnahmen löschen")
     widget.removeAttribute("lang")
     await until(() => widget.msg("Reset simulation") === "Reset simulation", "the source language again")
   })

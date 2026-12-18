@@ -1,3 +1,4 @@
+import type {MsgFn} from "@lit/localize"
 import {computed, signal} from "@webwriter/lit"
 import {historyTableToCsv, type HistoryTable} from "../model/simulation/history-table"
 import {buildParametersJson, parseParametersJson} from "../model/config/parameters-file"
@@ -6,7 +7,7 @@ export type ParameterValues = Parameters<typeof buildParametersJson>[0]
 
 /** What the conversions need of the widget; they run with the widget as `this`. */
 type ExchangeHost = HTMLElement & {
-  msg: (text: string) => string
+  msg: MsgFn
   historyTable(): HistoryTable
   parameterValues(): ParameterValues
 }
@@ -24,7 +25,7 @@ export function exportHistoryTable(this: ExchangeHost): HTMLTableElement | null 
   const doc = this.ownerDocument
   const table = doc.createElement("table")
   const cell = (tag: "th" | "td", text: string) => Object.assign(doc.createElement(tag), {textContent: text})
-  table.createTHead().insertRow().append(...columns.map((column) => cell("th", column)))
+  table.createTHead().insertRow().append(...columns.map((column) => Object.assign(cell("th", column), {scope: "col"})))
   const body = table.createTBody()
   for (const row of rows) body.insertRow().append(...row.map((value) => cell("td", value === null ? "" : String(value))))
   return table

@@ -260,6 +260,38 @@
 <trans-unit id="s542603d2f3836073">
   <source>Probability of leaving the community</source>
 <target>समुदाय छोड्ने सम्भावना</target></trans-unit>
+      <trans-unit id="sb8c878135ee917b1">
+        <source>The file is not valid JSON.</source>
+        <target>फाइल मान्य JSON ढाँचामा छैन।</target>
+      </trans-unit>
+      <trans-unit id="s0fc1304ed90df084">
+        <source>The file holds no epidemic simulation parameters.</source>
+        <target>फाइलमा महामारी सिमुलेसनका प्यारामिटरहरू छैनन्।</target>
+      </trans-unit>
+      <trans-unit id="s4ede8b15c20a850a">
+        <source>A parameter value is invalid or out of range</source>
+        <target>प्यारामिटरको मान अमान्य वा दायराबाहिर छ</target>
+      </trans-unit>
+      <trans-unit id="sbd87c0d8ff98e274">
+        <source>Saved data</source>
+        <target>सुरक्षित गरिएको डेटा</target>
+      </trans-unit>
+      <trans-unit id="s841902ec56603b94">
+        <source>Delete all snapshots</source>
+        <target>सबै स्न्यापसट मेटाउनुहोस्</target>
+      </trans-unit>
+      <trans-unit id="sa46de7b64438e49d">
+        <source>Delete all saved snapshots from this document?</source>
+        <target>यस कागजातमा सुरक्षित गरिएका सबै स्न्यापसट मेटाउने हो?</target>
+      </trans-unit>
+      <trans-unit id="sf078f3e64b258a5e">
+        <source>Remove all hotspots</source>
+        <target>सबै सङ्क्रमण केन्द्र हटाउनुहोस्</target>
+      </trans-unit>
+      <trans-unit id="s1048a98edab7139c">
+        <source>Remove all hotspots from the map?</source>
+        <target>नक्साबाट सबै सङ्क्रमण केन्द्र हटाउने हो?</target>
+      </trans-unit>
 </body>
 </file>
 </xliff>
